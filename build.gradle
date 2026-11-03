@@ -38,7 +38,6 @@ plugins {
     alias(libs.plugins.owasp.dependencycheck) apply true
     alias(libs.plugins.proton.core.env.config) apply false
     alias(libs.plugins.sentry) apply false
-    alias(libs.plugins.triplet.play) apply false
 }
 
 project.ext {

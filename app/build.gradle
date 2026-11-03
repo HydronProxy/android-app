@@ -21,7 +21,6 @@ import com.android.build.api.dsl.ApplicationBuildType
 import com.android.build.api.dsl.VariantDimension
 import com.android.build.gradle.internal.dsl.BaseFlavor
 import configuration.EnvironmentConfigSettings
-import groovy.json.JsonOutput
 import groovy.json.StringEscapeUtils
 import io.gitlab.arturbosch.detekt.Detekt
 import org.gradle.internal.extensibility.DefaultExtraPropertiesExtension
@@ -48,7 +47,6 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.proton.core.env.config)
     alias(libs.plugins.sentry)
-    alias(libs.plugins.triplet.play)
 }
 
 dependencyCheck {
@@ -129,7 +127,6 @@ def sentryDsn = System.getenv("PROTONVPN_SENTRY_DSN") ?: project.hasProperty('se
 def accountSentryDsn = System.getenv("ACCOUNT_SENTRY_DSN") ?: project.hasProperty('accountSentryDsn') ? accountSentryDsn : ""
 def preferencesSalt = System.getenv("DEPRECATED_PREF_SALT") ?: "Salt"
 def preferencesKey = System.getenv("DEPRECATED_PREF_KEY") ?: "Key"
-def serviceAccountCredentialsPath = project.hasProperty('serviceAccountFilePath') ? serviceAccountFilePath : "service_account.json"
 def testAccountPassword = System.getenv("TEST_ACCOUNT_PASS") ?: project.hasProperty('testAccountPassword') ? testAccountPassword : "Pass"
 def appId = project.hasProperty('appId') ? appId : "ch.protonvpn.android"
 def supportedLocales = ['ar', 'b+es+419', 'be', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es-rES', 'es-rMX', 'fa', 'fi', 'fil', 'fr', 'hu', 'in', 'it', 'ja', 'ka', 'ko', 'nb-rNO', 'nl', 'pl', 'pt-rBR', 'pt-rPT', 'ro', 'ru', 'sk', 'sl', 'sv-rSE', 'th', 'tr', 'uk', 'vi', 'zh-rCN', 'zh-rTW']
@@ -416,14 +413,6 @@ androidComponents {
     }
 }
 
-play {
-    serviceAccountCredentials.set(file(serviceAccountCredentialsPath))
-    track.set('internal')
-    artifactDir.set(file("signedArtifacts/"))
-    defaultToAppBundles.set(true)
-    releaseName.set(helpers.fullVersionName)
-}
-
 // The config file is downloaded by the downloadDetektConfig task.
 def commonDetektConfigPath = "${rootProject.projectDir}/config/detekt/config.yml"
 def projectDetektConfigPath = "${rootProject.projectDir}/config/detekt/custom-config.yml"
@@ -434,10 +423,6 @@ detekt {
         xml.required.set(false)
         txt.required.set(false)
         sarif.required.set(false)
-        custom {
-            reportId = "outputreport.GitlabQualityOutputReport"
-            outputLocation.set(file("build/reports/detekt/detekt.json"))
-        }
     }
 }
 
@@ -459,7 +444,6 @@ sentry {
 tasks.withType(Detekt).configureEach {
     dependsOn "downloadDetektConfig"
     dependsOn ":detekt-custom-rules:assemble"
-    dependsOn ":detekt-gitlab-output-plugin:assemble"
 
     basePath = rootProject.projectDir.absolutePath
     reports {
@@ -467,10 +451,6 @@ tasks.withType(Detekt).configureEach {
         xml.required.set(false)
         txt.required.set(false)
         sarif.required.set(false)
-        custom {
-            reportId = "GitlabQualityOutputReport"
-            outputLocation.set(file("build/reports/detekt/detekt.json"))
-        }
     }
 }
 
@@ -503,18 +483,6 @@ tasks.register("downloadDetektConfig") {
         } catch (Throwable t) {
             println("Cannot download Detekt configuration: ${t.message}")
             throw t
-        }
-    }
-}
-
-tasks.register("generateReleaseNotesForPublishing") {
-    doLast {
-        File releaseNotesDir = new File("$project.projectDir/src/main/play/release-notes/en-US")
-        releaseNotesDir.mkdirs()
-        File releaseNotesFile = new File(releaseNotesDir, "default.txt")
-        releaseNotesFile.newWriter().withWriter { w ->
-            // Limit of 500 chars on Google Play console for release notes
-            w << helpers.getReleaseNotes(490)
         }
     }
 }
@@ -575,6 +543,12 @@ class Helpers {
         if (override != null)
             return override
 
+        // Upstream writes its release version here in every release commit, so merging a release
+        // updates it. This avoids needing upstream's git tags.
+        def fdroidVersion = readFileOrDefault("metadata/version_fdroid.txt", "") =~ /(?m)^versionName=(\S+)/
+        if (fdroidVersion.find())
+            return fdroidVersion.group(1)
+
         def gitVersionProvider = providers.of(GitFullVersionNameSource.class) {
             parameters {
                 workingDir = this.workingDir
@@ -590,54 +564,8 @@ class Helpers {
         return file.text
     }
 
-    boolean hasReleaseNotes() {
-        def lastSha = System.getenv("CI_COMMIT_BEFORE_SHA")
-        def branchName = System.getenv("CI_COMMIT_BRANCH")
-        def output = exec(["git", "branch", branchName, "--contains", lastSha], false)
-        return output != null
-    }
-
-    String getReleaseNotes(int trimAt) {
-        def lastSha = System.getenv("CI_COMMIT_BEFORE_SHA")
-        // CI_COMMIT_BEFORE_SHA is always 0000000000000000000000000000000000000000 for merge request
-        // pipelines, the first commit in pipelines for branches or tags, or when manually running a
-        // pipeline. Let's not fail the job if we ever need to run a pipeline manually to fix
-        // publishing.
-        if (lastSha == null || lastSha == "0000000000000000000000000000000000000000")
-            return "(failed fetching release notes for manual pipeline)"
-        def notes = exec(["git", "log", "${lastSha}..HEAD", "--pretty=format:- %s"])
-        if (notes.length() > trimAt)
-            return notes.take(trimAt) + "\n..."
-        return notes
-    }
-
-    void notifyPublishOnSlack() {
-        def hook = System.getenv("SLACK_PUBLISH_HOOK")
-        if (hook == null)
-            return
-        def sha = System.getenv("CI_COMMIT_SHA")
-        def json = new JsonOutput().toJson(["text": ":android: :protonvpn: ${getFullVersionName()} released to internal (SHA ${sha.take(8)}...)\n" +
-                "Release notes:\n" +
-                "${getReleaseNotes(1000)}"])
-        exec(["curl", "-X", "POST", "-H", "'Content-type: application/json'", "--data", json, hook])
-    }
-
     String getArchivesBaseName() {
         return "ProtonVPN-" + fullVersionName + "(" + getVersionCode() + ")"
-    }
-
-    String exec(ArrayList<String> cmd, boolean throwOnError = true) {
-        def out = new StringBuffer()
-        def err = new StringBuffer()
-        def proc = cmd.execute(null, workingDir)
-        proc.waitForProcessOutput(out, err)
-        if (proc.exitValue() != 0) {
-            if (throwOnError)
-                throw new GradleScriptException("Error executing: ${cmd}", new RuntimeException(err.toString()))
-            else
-                return null
-        }
-        return out.toString()
     }
 
     // We receive comma-separated string lists either with or without '"', support both notations
@@ -690,11 +618,6 @@ tasks.register("getVersionName"){
         println helpers.fullVersionName
     }
 }
-tasks.register("notifyPublishOnSlack"){
-    doLast {
-        helpers.notifyPublishOnSlack()
-    }
-}
 tasks.register("getVersionCode"){
     doLast {
         println helpers.getVersionCode()
@@ -705,16 +628,6 @@ tasks.register("getArchivesName"){
         println archivesBaseName
     }
 }
-tasks.register("getReleaseNotes"){
-    doLast {
-        if (helpers.hasReleaseNotes()) {
-            println helpers.getReleaseNotes(1000)
-        } else {
-            println "- Branch rebased"
-        }
-    }
-}
-
 tasks.register("getExportArchiveNameProperties") {
     doLast {
         println archivesBaseName
@@ -747,7 +660,6 @@ dependencies {
     debugImplementation(libs.squareup.leakcanary)
 
     detektPlugins(libs.detekt.formatting)
-    detektPlugins(projects.detektGitlabOutputPlugin)
     detektPlugins(projects.detektCustomRules)
 
     coreLibraryDesugaring(libs.android.tools.desugar.jdk.libs)

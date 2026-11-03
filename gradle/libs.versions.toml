@@ -82,7 +82,6 @@ sentry-version = "7.22.5"
 slf4j-version = "1.7.36"
 squareup-leakcanary-version = "2.14"
 tony19-logback-version = "2.0.0"
-triplet-play-version = "3.10.1"
 turbine-version = "1.2.1"
 vico-version = "2.0.0-alpha.14"
 
@@ -327,4 +326,3 @@ proton-core-env-config = { id = "me.proton.core.gradle-plugins.environment-confi
 proton-vpn-android-application = { id = "me.proton.vpn.android.application" }
 proton-vpn-android-library = { id = "me.proton.vpn.android.library" }
 sentry = { id = "io.sentry.android.gradle", version.ref = "sentry-plugin-version" }
-triplet-play = { id = "com.github.triplet.play", version.ref = "triplet-play-version" }
