@@ -29,17 +29,12 @@ import com.protonvpn.android.logging.LogLevel
 import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.promooffers.data.ApiNotificationManager
 import com.protonvpn.android.ui.home.ServerListUpdater
-import com.protonvpn.android.utils.combine
-import com.protonvpn.android.utils.ifOrNull
-import com.protonvpn.android.vpn.protun.PacketCapture
-import com.protonvpn.android.vpn.protun.PacketCapturePrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import java.io.File
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
@@ -51,15 +46,10 @@ class DebugToolsViewModel @Inject constructor(
     private val appConfig: AppConfig,
     private val serverListUpdater: ServerListUpdater,
     private val apiNotificationManager: ApiNotificationManager,
-    private val packetCapture: PacketCapture,
     debugApiPrefsNullable: DebugApiPrefs?,
-    private val packetCapturePrefs: PacketCapturePrefs,
 ): ViewModel() {
 
     private val debugApiPrefs = requireNotNull(debugApiPrefsNullable)
-    private val updateStateTrigger = MutableSharedFlow<Unit>(replay = 1).apply {
-        tryEmit(Unit)
-    }
 
     private val isRefreshingConfig = MutableStateFlow(false)
 
@@ -67,27 +57,15 @@ class DebugToolsViewModel @Inject constructor(
         debugApiPrefs.netzoneFlow,
         debugApiPrefs.countryFlow,
         debugApiPrefs.logLevelFlow,
-        packetCapturePrefs.maxBytesFlow,
-        packetCapture.isCaptureActiveFlow,
-        updateStateTrigger,
         isRefreshingConfig,
-    ) { netzone, country, logLevel, pcapMaxBytes, isPacketCaptureActive, _, isRefreshingConfig ->
+    ) { netzone, country, logLevel, isRefreshingConfig ->
         DebugToolsState(
             netzone = netzone.orEmpty(),
             country = country.orEmpty(),
             logLevel = logLevel?.let { LogLevel.valueOf(it) },
-            isPacketCaptureActive = isPacketCaptureActive,
-            pcapMaxMBytes = pcapMaxBytes / (1024 * 1024),
-            existingPcapFileName = ifOrNull(!isPacketCaptureActive) { packetCapture.fileIfExists()?.name },
             isRefreshingConfig = isRefreshingConfig,
         )
     }
-
-    sealed interface Event {
-        data class SendPcap(val file: File): Event
-        data object ShowNoPcapFound: Event
-    }
-    val events = MutableSharedFlow<Event>(extraBufferCapacity = 1)
 
     fun connectGuestHole() {
         mainScope.launch {
@@ -126,41 +104,11 @@ class DebugToolsViewModel @Inject constructor(
             ProtonLogger.clearLogsDebugUtil()
         }
     }
-
-    fun setPcapActive(active: Boolean) {
-        viewModelScope.launch {
-            packetCapture.setActive(active)
-        }
-    }
-
-    fun setMaxPcapSizeMB(sizeInMBytes: Long) {
-        packetCapturePrefs.maxBytes = sizeInMBytes * 1024 * 1024
-    }
-
-    fun removePcapFile() {
-        viewModelScope.launch {
-            packetCapture.removeFileIfInactive()
-            updateStateTrigger.tryEmit(Unit)
-        }
-    }
-
-    fun sharePcapFile() {
-        viewModelScope.launch {
-            val file = packetCapture.fileIfExists()
-            if (file != null)
-                events.emit(Event.SendPcap(file))
-            else
-                events.emit(Event.ShowNoPcapFound)
-        }
-    }
 }
 
 data class DebugToolsState(
     val netzone: String,
     val country: String,
     val logLevel: LogLevel?,
-    val isPacketCaptureActive: Boolean,
-    val pcapMaxMBytes: Long,
-    val existingPcapFileName: String?,
     val isRefreshingConfig: Boolean,
 )

@@ -99,7 +99,6 @@ import me.proton.core.humanverification.presentation.HumanVerificationStateHandl
 import me.proton.core.userrecovery.presentation.compose.DeviceRecoveryHandler
 import me.proton.core.userrecovery.presentation.compose.DeviceRecoveryNotificationSetup
 import me.proton.core.util.kotlin.CoreLogger
-import me.proton.vpn.core.api.ProtonVpnCore
 import java.util.concurrent.Executors
 import kotlin.time.Duration.Companion.seconds
 
@@ -169,7 +168,6 @@ open class ProtonApplication : Application() {
         val goLangCrashReporter: dagger.Lazy<GoLangCrashReporter>
         val populateInitialProfiles: PopulateInitialProfiles
         val profileAutoOpenHandler: ProfileAutoOpenHandler
-        val protonVpnCore: ProtonVpnCore
     }
 
     protected var lastMainProcessExitReason: Int? = null
@@ -259,8 +257,6 @@ open class ProtonApplication : Application() {
         dependencies.vpnConnectionErrorHandler
         dependencies.widgetStateUpdater.start()
         dependencies.widgetTracker.start()
-        // SDK need to be initialized in during Application.onCreate
-        dependencies.protonVpnCore
 
         // Start last.
         dependencies.periodicUpdateManager.start()

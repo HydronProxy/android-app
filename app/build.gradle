@@ -790,7 +790,7 @@ dependencies {
     implementation(libs.androidx.tv.material)
 
     // Proton libs
-    implementation(libs.proton.vpn.core.internal)
+    implementation(files("libs/android-vpn-rust.aar")) // For uniffi.proton_vpn_binary_status.
     implementation(libs.proton.vpn.govpnlib)
     implementation(libs.proton.core.domain)
     implementation(libs.proton.core.network.data)

@@ -38,7 +38,7 @@ import me.proton.core.util.kotlin.mapAsync
 class ProtonVpnBackendProvider(
     val config: AppConfig,
     val wireGuard: VpnBackend,
-    val proTunBackend: VpnBackend,
+    val proTunBackend: VpnBackend?,
 ) : VpnBackendProvider {
 
     override suspend fun prepareConnection(
@@ -62,7 +62,7 @@ class ProtonVpnBackendProvider(
                     setOf(protocol.transmission)
                 else
                     getSmartTransmissionProtocols(VpnProtocol.ProTun, null)
-                proTunBackend.prepareForConnection(connectIntent, server, transmissions, scan)
+                proTunBackend?.prepareForConnection(connectIntent, server, transmissions, scan)
             }
             VpnProtocol.Smart -> {
                 getSmartEnabledBackends(server, null).asFlow().map {

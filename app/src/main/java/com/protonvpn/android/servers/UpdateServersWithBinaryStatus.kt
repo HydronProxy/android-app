@@ -22,7 +22,6 @@ package com.protonvpn.android.servers
 import androidx.annotation.WorkerThread
 import com.protonvpn.android.appconfig.UserCountryIpBased
 import com.protonvpn.android.appconfig.UserCountryPhysical
-import com.protonvpn.android.logging.InitializeRustLogging
 import com.protonvpn.android.logging.LogCategory
 import com.protonvpn.android.logging.LogLevel
 import com.protonvpn.android.logging.ProtonLogger
@@ -49,12 +48,10 @@ class UpdateServersWithBinaryStatusImpl @Inject constructor(
     private val prefs: ServerListUpdaterPrefs,
     private val userCountryPhysical: UserCountryPhysical,
     private val userCountryIpBased: UserCountryIpBased,
-    private val initializeRustLogging: InitializeRustLogging,
 ) : UpdateServersWithBinaryStatus {
 
     @WorkerThread
     override operator fun invoke(serversToUpdate: List<Server>, statusData: ByteArray): List<Server>? {
-        initializeRustLogging.ensureInitialized()
         val validServers = ArrayList<Server>(serversToUpdate.size)
         val invalidServers = ArrayList<Server>()
         val uniffiLogicals = ArrayList<UniffiLogical>(serversToUpdate.size)

@@ -21,32 +21,22 @@ package com.protonvpn.android.redesign.settings.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.protonvpn.android.base.ui.ProtonVpnPreview
 import com.protonvpn.android.base.ui.VpnSolidButton
-import com.protonvpn.android.base.ui.protonButtonColors
 import com.protonvpn.android.logging.LogLevel
 import com.protonvpn.android.logging.MIN_LOG_LEVEL
 import com.protonvpn.android.redesign.base.ui.ProtonDropdownMenu
 import com.protonvpn.android.redesign.base.ui.ProtonOutlinedTextField
 import com.protonvpn.android.redesign.base.ui.SettingsItem
-import me.proton.core.compose.theme.ProtonTheme
 import me.proton.core.presentation.R as CoreR
 
 @Composable
@@ -60,10 +50,6 @@ fun DebugTools(
     setCountry: (String) -> Unit,
     setLogLevel: (LogLevel?) -> Unit,
     onClose: () -> Unit,
-    setPcapActive: (Boolean) -> Unit,
-    onSharePcapFile: () -> Unit,
-    onRemovePcapFile: () -> Unit,
-    onSetMaxPcapSizeMB: (Long) -> Unit,
 ) {
     SubSetting(
         title = "Debug tools",
@@ -119,66 +105,6 @@ fun DebugTools(
             text = "Clear log",
             modifier = paddingModifier,
         )
-
-        SettingsItem(
-            name = "Packet capture",
-        )
-
-        VpnSolidButton(
-            onClick = { setPcapActive(!state.isPacketCaptureActive) },
-            text = if (state.isPacketCaptureActive) "Stop PCAP" else "Start PCAP",
-            colors =
-                if (state.isPacketCaptureActive) ButtonDefaults.protonButtonColors(
-                    contentColor = ProtonTheme.colors.textNorm,
-                    backgroundColor = ProtonTheme.colors.notificationError
-                ) else {
-                    ButtonDefaults.protonButtonColors()
-                },
-            modifier = paddingModifier,
-        )
-
-        if (!state.isPacketCaptureActive) {
-            DebugTextInputRow(
-                value = if (state.pcapMaxMBytes == 0L) "" else state.pcapMaxMBytes.toString(),
-                onValueChange = { newValue ->
-                    // Filter to only allow digits (positive numbers)
-                    val filtered = newValue.filter { it.isDigit() }
-                    val sizeInMB = filtered.toLongOrNull() ?: 0L
-                    onSetMaxPcapSizeMB(sizeInMB)
-                },
-                labelText = "Max PCAP size (MB)",
-                placeholderText = state.pcapMaxMBytes.takeIf { it > 0 }?.toString() ?: "Unlimited",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = paddingModifier,
-            )
-        }
-
-        state.existingPcapFileName?.let { fileName ->
-            Row(
-                modifier = paddingModifier,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = fileName,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(onClick = onSharePcapFile) {
-                    Icon(
-                        painter = painterResource(id = CoreR.drawable.ic_proton_arrow_up_from_square),
-                        contentDescription = "Share",
-                    )
-                }
-                IconButton(onClick = onRemovePcapFile) {
-                    Icon(
-                        painter = painterResource(id = CoreR.drawable.ic_proton_trash),
-                        contentDescription = "Remove",
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -189,7 +115,6 @@ private fun DebugTextInputRow(
     labelText: String,
     placeholderText: String,
     modifier: Modifier = Modifier,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     Row(
         modifier = modifier,
@@ -202,7 +127,6 @@ private fun DebugTextInputRow(
             placeholderText = placeholderText,
             singleLine = true,
             modifier = Modifier.weight(1f),
-            keyboardOptions = keyboardOptions,
             trailingIcon = {
                 Icon(
                     painter = painterResource(id = CoreR.drawable.ic_proton_close),
@@ -225,9 +149,6 @@ fun DebugToolsPreview() {
                 netzone = "netzone",
                 country = "country",
                 logLevel = null,
-                isPacketCaptureActive = true,
-                pcapMaxMBytes = 100,
-                existingPcapFileName = "protonvpn.pcap",
                 isRefreshingConfig = false,
             ),
             onConnectGuestHole = {},
@@ -237,10 +158,6 @@ fun DebugToolsPreview() {
             setCountry = {},
             setLogLevel = {},
             onClose = {},
-            setPcapActive = {},
-            onSharePcapFile = {},
-            onRemovePcapFile = {},
-            onSetMaxPcapSizeMB = {},
         )
     }
 }

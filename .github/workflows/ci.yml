@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+env:
+  ANDROID_VPN_RUST_TAG: 1.0.52+20261104
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -31,6 +34,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           add-job-summary: never
+
+      - name: Download android-vpn-rust
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: HydronProxy/android-vpn-rust
+          tag: ${{ env.ANDROID_VPN_RUST_TAG }}
+          fileName: android-vpn-rust.aar
+          out-file-path: app/libs
 
       - name: Run tests
         run: ./gradlew :app:testProductionGooglePlayStoreDebugUnitTest
@@ -54,6 +65,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           add-job-summary: never
+
+      - name: Download android-vpn-rust
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: HydronProxy/android-vpn-rust
+          tag: ${{ env.ANDROID_VPN_RUST_TAG }}
+          fileName: android-vpn-rust.aar
+          out-file-path: app/libs
 
       # R8 and lint only run on release builds
       - name: Build APK

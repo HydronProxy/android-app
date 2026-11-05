@@ -127,7 +127,6 @@ import com.protonvpn.android.vpn.VpnConnect
 import com.protonvpn.android.vpn.VpnConnectionManager
 import com.protonvpn.android.vpn.VpnPermissionDelegate
 import com.protonvpn.android.vpn.VpnServicePermissionDelegate
-import com.protonvpn.android.vpn.protun.ProTunBackend
 import com.protonvpn.android.vpn.usecases.GetTruncationMustHaveIDs
 import com.protonvpn.android.vpn.usecases.GetTruncationMustHaveIDsImpl
 import com.protonvpn.android.vpn.usecases.IsProTunV1FeatureFlagEnabled
@@ -225,12 +224,11 @@ object AppModuleProd {
     fun provideVpnBackendManager(
         appConfig: AppConfig,
         wireguardBackend: WireguardBackend,
-        proTunBackend: ProTunBackend,
     ): VpnBackendProvider =
         ProtonVpnBackendProvider(
             appConfig,
             wireguardBackend,
-            proTunBackend,
+            proTunBackend = null,
         )
 
     @Provides

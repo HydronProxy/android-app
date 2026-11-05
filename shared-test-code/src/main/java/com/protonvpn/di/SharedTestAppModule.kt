@@ -60,7 +60,6 @@ import com.protonvpn.android.vpn.VpnBackendProvider
 import com.protonvpn.android.vpn.VpnPermissionDelegate
 import com.protonvpn.android.vpn.VpnServicePermissionDelegate
 import com.protonvpn.android.vpn.VpnStatusProviderUI
-import com.protonvpn.android.vpn.protun.ProTunBackend
 import com.protonvpn.android.vpn.wireguard.WireguardBackend
 import com.protonvpn.mocks.FakeWorkManager
 import com.protonvpn.mocks.MockUserRepository
@@ -217,7 +216,6 @@ class SharedTestAppModule {
         networkCapabilitiesFlow: NetworkCapabilitiesFlow,
         certificateRepository: CertificateRepository,
         wireguardBackend: WireguardBackend,
-        proTunBackend: ProTunBackend,
         localAgentUnreachableTracker: LocalAgentUnreachableTracker,
         currentUser: CurrentUser,
         getNetZone: GetNetZone,
@@ -260,7 +258,7 @@ class SharedTestAppModule {
             ProtonVpnBackendProvider(
                 config = appConfig,
                 wireGuard = wireguardBackend,
-                proTunBackend = proTunBackend,
+                proTunBackend = null,
             )
         }
 
