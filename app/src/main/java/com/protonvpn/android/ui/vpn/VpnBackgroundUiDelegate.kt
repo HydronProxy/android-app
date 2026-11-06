@@ -58,7 +58,7 @@ class VpnBackgroundUiDelegateImpl @Inject constructor (
         notificationHelper.showSimpleNotification(
             content = textRes,
             title = titleRes,
-            icon = R.drawable.ic_vpn_status_disconnected,
+            icon = R.drawable.ic_vpn_status_error,
             notificationChannelId = notificationChannels.get().idConnectionErrors,
         )
     }

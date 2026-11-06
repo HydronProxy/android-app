@@ -128,7 +128,7 @@ def accountSentryDsn = System.getenv("ACCOUNT_SENTRY_DSN") ?: project.hasPropert
 def preferencesSalt = System.getenv("DEPRECATED_PREF_SALT") ?: "Salt"
 def preferencesKey = System.getenv("DEPRECATED_PREF_KEY") ?: "Key"
 def testAccountPassword = System.getenv("TEST_ACCOUNT_PASS") ?: project.hasProperty('testAccountPassword') ? testAccountPassword : "Pass"
-def appId = project.hasProperty('appId') ? appId : "ch.protonvpn.android"
+def appId = project.hasProperty('appId') ? appId : "io.github.hydronproxy"
 def supportedLocales = ['ar', 'b+es+419', 'be', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es-rES', 'es-rMX', 'fa', 'fi', 'fil', 'fr', 'hu', 'in', 'it', 'ja', 'ka', 'ko', 'nb-rNO', 'nl', 'pl', 'pt-rBR', 'pt-rPT', 'ro', 'ru', 'sk', 'sl', 'sv-rSE', 'th', 'tr', 'uk', 'vi', 'zh-rCN', 'zh-rTW']
 def helpers = new Helpers(rootDir, providers)
 def debugKeystorePath = System.getenv("DEBUG_KEYSTORE_FILE")
@@ -565,7 +565,7 @@ class Helpers {
     }
 
     String getArchivesBaseName() {
-        return "ProtonVPN-" + fullVersionName + "(" + getVersionCode() + ")"
+        return "HydronProxy-" + fullVersionName + "(" + getVersionCode() + ")"
     }
 
     // We receive comma-separated string lists either with or without '"', support both notations

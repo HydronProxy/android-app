@@ -1,4 +1,7 @@
-# ProtonVPN for Android
+# HydronProxy for Android
+
+HydronProxy is an unofficial fork of [ProtonVPN for Android](https://github.com/ProtonVPN/android-app).
+It is not affiliated with or endorsed by Proton AG. Proton and Proton VPN are trademarks of Proton AG.
 
 Copyright (c) 2019 Proton AG
 

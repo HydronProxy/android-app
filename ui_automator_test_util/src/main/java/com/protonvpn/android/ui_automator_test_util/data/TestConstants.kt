@@ -26,7 +26,7 @@ import kotlin.time.Duration.Companion.seconds
 object TestConstants {
     const val USERNAME_PLUS = "automationPlusUser"
     const val USERNAME_FREE = "automationFreeUser"
-    const val TEST_PACKAGE = "ch.protonvpn.android.dev"
+    const val TEST_PACKAGE = "io.github.hydronproxy.dev"
     val TWENTY_SECOND_TIMEOUT = 20.seconds
     val TWO_MINUTES_TIMEOUT = 2.minutes
 

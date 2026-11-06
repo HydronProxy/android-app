@@ -293,7 +293,8 @@ class NotificationHelper @Inject constructor(
     private fun getIconForState(state: VpnState): Int {
         return when (state) {
             Loading -> R.drawable.ic_vpn_status_information
-            Disabled, is Error -> R.drawable.ic_vpn_status_disconnected
+            Disabled -> R.drawable.ic_vpn_status_disconnected
+            is Error -> R.drawable.ic_vpn_status_error
             Connecting, WaitingForNetwork, Disconnecting, CheckingAvailability, ScanningPorts, Reconnecting ->
                 R.drawable.ic_vpn_status_connecting
             Connected -> R.drawable.ic_vpn_status_connected

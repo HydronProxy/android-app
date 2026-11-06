@@ -19,6 +19,7 @@
 
 package com.protonvpn.app.mmp.events.data
 
+import com.protonvpn.android.BuildConfig
 import com.protonvpn.android.mmp.events.MmpEvent
 import com.protonvpn.android.mmp.events.data.MmpEventRequestBody
 import com.protonvpn.android.mmp.referrer.MmpReferrer
@@ -28,8 +29,8 @@ object TestMmpEventRequestBody {
     fun create(
         asid: String,
         osVersion: String = "12",
-        appIdentifier: String = "ch.protonvpn.android",
-        appPackageName: String = "ch.protonvpn.android",
+        appIdentifier: String = BuildConfig.APPLICATION_ID,
+        appPackageName: String = BuildConfig.APPLICATION_ID,
         eventTimestampMs: Long = 0L,
         eventType: String = "install",
         installRef: String? = "utm_source=google-play&utm_medium=organic",

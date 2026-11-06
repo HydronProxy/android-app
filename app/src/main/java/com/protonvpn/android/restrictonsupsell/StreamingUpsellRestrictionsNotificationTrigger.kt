@@ -68,7 +68,7 @@ class ShowStreamingUpsellNotification @Inject constructor(
             )
         val notification =
             NotificationCompat.Builder(appContext, notificationChannels.get().idConnectionTips)
-                .setSmallIcon(R.drawable.ic_vpn_status_disconnected)
+                .setSmallIcon(R.drawable.ic_vpn_status_error)
                 .setContentTitle(
                     appContext.getString(R.string.notification_streaming_blocked_title)
                 )
