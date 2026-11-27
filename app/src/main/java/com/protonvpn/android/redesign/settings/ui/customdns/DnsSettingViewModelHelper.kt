@@ -21,7 +21,7 @@ package com.protonvpn.android.redesign.settings.ui.customdns
 
 import com.protonvpn.android.R
 import com.protonvpn.android.redesign.settings.ui.SettingsViewModel.SettingViewState
-import com.protonvpn.android.utils.isValidIp
+import com.protonvpn.android.utils.isValidDnsIp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -103,7 +103,7 @@ class DnsSettingViewModelHelper(
             newDns.isEmpty() -> AddDnsError.EmptyInput
             customDnsSettingState.value?.dnsViewState?.customDns?.contains(newDns) == true ->
                 AddDnsError.DuplicateInput
-            !newDns.isValidIp() -> AddDnsError.InvalidInput
+            !newDns.isValidDnsIp() -> AddDnsError.InvalidInput
             else -> null
         }
 

@@ -57,6 +57,7 @@ import com.protonvpn.android.telemetry.VpnConnectionTelemetry
 import com.protonvpn.android.ui.vpn.VpnBackgroundUiDelegate
 import com.protonvpn.android.utils.DebugUtils
 import com.protonvpn.android.utils.Storage
+import com.protonvpn.android.vpn.proxy.ProxyEngine
 import dagger.Lazy
 import dagger.Reusable
 import kotlinx.coroutines.CoroutineScope
@@ -157,7 +158,7 @@ class VpnConnectionManager @Inject constructor(
     private val serverManager: ServerManager2,
     private val scope: CoroutineScope,
     @param:WallClock private val now: () -> Long,
-    private val currentVpnServiceProvider: CurrentVpnServiceProvider,
+    private val proxyEngine: ProxyEngine,
     private val currentUser: CurrentUser,
     private val getSmartProtocols: GetSmartProtocols,
     powerManager: Lazy<PowerManager>,
@@ -270,11 +271,6 @@ class VpnConnectionManager @Inject constructor(
         lastKnownExitIp
             .onEach { vpnStateMonitor.updateLastKnownExitIp(it) }
             .launchIn(scope)
-        activeBackendFlow.onEach {
-            // Note: it should be CurrentVpnServiceProvider that observes activeBackendObservable but this would cause
-            // dependency cycle.
-            currentVpnServiceProvider.activeVpnBackend = it?.let { it::class }
-        }.launchIn(scope)
         scope.launch {
             activeBackendFlow.collectLatest { backend ->
                 if (backend == null) {
@@ -298,6 +294,11 @@ class VpnConnectionManager @Inject constructor(
     }
 
     private fun setInternalState(newState: InternalState) {
+        // Synchronously, as the old tunnel is closed right after entering this state and nothing may leak meanwhile.
+        val isSwitching = newState is InternalState.SwitchingConnection
+        if (isSwitching != (internalState.value is InternalState.SwitchingConnection)) {
+            proxyEngine.setSwitchingConnection(isSwitching)
+        }
         internalState.value = newState
     }
 

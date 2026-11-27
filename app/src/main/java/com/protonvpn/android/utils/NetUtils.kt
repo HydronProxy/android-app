@@ -19,6 +19,7 @@
 package com.protonvpn.android.utils
 
 import com.protonvpn.android.BuildConfig
+import inet.ipaddr.AddressStringParameters.RangeParameters
 import inet.ipaddr.IPAddressString
 import inet.ipaddr.IPAddressStringParameters
 import me.proton.core.network.domain.ApiResult
@@ -75,6 +76,19 @@ fun String.isValidIp(allowPrefix: Boolean = false): Boolean =
             && with(IPAddressString(this, ipStringParams)) {
         isValid && (!isPrefixed || allowPrefix) && !isZero && !isLoopback
     } && this.trim() == this
+
+// DNS servers must be plain addresses as Go's netip.ParseAddr accepts them (RFC 3986's IPv4address and IPv6address):
+// no IPv4 leading zeros, zones, wildcards, ranges or IPv6 groups of more than 4 digits.
+private val dnsIpStringParams = ipStringParams.toBuilder().allowAll(false).apply {
+    getIPv4AddressParametersBuilder().allowLeadingZeros(false).setRangeOptions(RangeParameters.NO_RANGE)
+    getIPv6AddressParametersBuilder().allowZone(false).setRangeOptions(RangeParameters.NO_RANGE)
+        .getEmbeddedIPv4AddressParametersBuilder().allowLeadingZeros(false).setRangeOptions(RangeParameters.NO_RANGE)
+}.toParams()
+
+// The strict check goes first, because isValidIp throws on some ranges, such as "10.0.0.355-".
+fun String.isValidDnsIp(): Boolean =
+    IPAddressString(this, dnsIpStringParams).isValid && isValidIp()
+        && split(':').all { it.length <= 4 || '.' in it } // IPAddress allows longer IPv6 groups.
 
 fun String.isIPv6(): Boolean =
     this.isNotBlank() && IPAddressString(this).isIPv6

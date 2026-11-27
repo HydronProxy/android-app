@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- TODO: localization. Upstream's strings.xml is translated, this file isn't. The kill switch strings are
+         verbatim from win-app (Settings_Connection_KillSwitch_* in Strings/<locale>/Resources.resw), so their
+         translations can be imported from there. -->
+    <string name="settings_proxy_title">Proxy</string>
+    <string name="settings_proxy_state_port_error">Port unavailable</string>
+    <string name="settings_proxy_servers_heading">Local servers</string>
+    <string name="settings_proxy_port">SOCKS5 port</string>
+    <string name="settings_proxy_dns_port">DNS port</string>
+    <string name="settings_proxy_servers_note">Both servers run on 127.0.0.1. The SOCKS5 server only accepts IP addresses, so apps must look up hostnames using the DNS server.</string>
+    <string name="settings_proxy_custom_dns_when_disconnected">Use when not connected to VPN</string>
+    <string name="settings_proxy_custom_dns_when_disconnected_description">The local DNS server keeps running while you\'re not connected. When this is on, it sends lookups to these servers. When it\'s off, it uses Android\'s OS resolver and thus respects your Private DNS setting.</string>
+    <string name="settings_proxy_auth_heading">Authentication</string>
+    <string name="settings_proxy_auth_toggle">Require username and password</string>
+    <string name="settings_proxy_auth_description">When this is off, any app on this device can use the SOCKS5 server.</string>
+    <string name="settings_proxy_username">Username</string>
+    <string name="settings_proxy_password">Password</string>
+    <string name="settings_proxy_show_password">Show password</string>
+    <string name="settings_proxy_hide_password">Hide password</string>
+    <string name="settings_proxy_port_invalid">Enter a port from 1024 to 65535</string>
+    <string name="settings_proxy_ports_same">The SOCKS5 and DNS ports must be different</string>
+    <string name="settings_proxy_username_empty">Enter a username</string>
+    <string name="settings_proxy_password_empty">Enter a password</string>
+    <string name="settings_proxy_credential_too_long">Must be 255 bytes or shorter</string>
+    <string name="settings_proxy_port_in_use">Port %1$d can\'t be used. Another app may be using it.</string>
+
+    <string name="settings_kill_switch_description">Protects your IP address by disconnecting you from the internet if you lose your VPN connection. %1$s</string>
+    <string name="settings_kill_switch_standard">Standard</string>
+    <string name="settings_kill_switch_standard_description">Automatically disconnect from the internet if VPN connection is lost.</string>
+    <string name="settings_kill_switch_advanced">Advanced</string>
+    <string name="settings_kill_switch_advanced_description">Only allow internet access when connected to Proton VPN. Advanced kill switch will remain active even when you restart your device.</string>
+</resources>

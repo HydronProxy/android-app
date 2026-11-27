@@ -791,7 +791,7 @@ dependencies {
 
     // Proton libs
     implementation(files("libs/android-vpn-rust.aar")) // For uniffi.proton_vpn_binary_status.
-    implementation(libs.proton.vpn.govpnlib)
+    implementation(files("libs/go-vpn-lib.aar"))
     implementation(libs.proton.core.domain)
     implementation(libs.proton.core.network.data)
     implementation(libs.proton.core.network.domain)
@@ -887,7 +887,7 @@ dependencies {
     implementation(libs.androidx.leanback.preference)
 
     // Wireguard
-    implementation(libs.proton.vpn.wireguard)
+    implementation(files("libs/wireguard-android.aar"))
 
     // Hilt
     ksp(libs.dagger.hilt.compiler)

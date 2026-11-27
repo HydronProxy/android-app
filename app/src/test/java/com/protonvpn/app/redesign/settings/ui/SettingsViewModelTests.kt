@@ -23,7 +23,6 @@ import androidx.annotation.StringRes
 import com.protonvpn.android.R
 import com.protonvpn.android.appconfig.AppFeaturesPrefs
 import com.protonvpn.android.auth.usecase.CurrentUser
-import com.protonvpn.android.components.InstalledAppsProvider
 import com.protonvpn.android.excludedlocations.data.ExcludedLocationsDao
 import com.protonvpn.android.excludedlocations.usecases.ObserveExcludedLocations
 import com.protonvpn.android.managed.ManagedConfig
@@ -61,6 +60,7 @@ import com.protonvpn.android.vpn.IsPrivateDnsActiveFlow
 import com.protonvpn.android.vpn.VpnState
 import com.protonvpn.android.vpn.VpnStateMonitor
 import com.protonvpn.android.vpn.VpnStatusProviderUI
+import com.protonvpn.android.vpn.proxy.LocalProxyState
 import com.protonvpn.android.vpn.usecases.FakeIsProTunV1FeatureFlagEnabled
 import com.protonvpn.android.widget.WidgetManager
 import com.protonvpn.mocks.FakeAppUpdateBannerStateFlow
@@ -123,9 +123,6 @@ class SettingsViewModelTests {
 
     @MockK
     private lateinit var mockAppIconManager: AppIconManager
-
-    @RelaxedMockK
-    private lateinit var mockInstalledAppsProvider: InstalledAppsProvider
 
     @RelaxedMockK
     private lateinit var mockRecentManager: RecentsManager
@@ -223,7 +220,6 @@ class SettingsViewModelTests {
             buildConfigInfo = mockBuildConfigInfo,
             settingsForConnection = settingsForConnection,
             recentsManager = mockRecentManager,
-            installedAppsProvider = mockInstalledAppsProvider,
             getConnectIntentViewState = getConnectIntentViewState,
             appIconManager = mockAppIconManager,
             managedConfig = ManagedConfig(MutableStateFlow(null)),
@@ -244,6 +240,7 @@ class SettingsViewModelTests {
             ),
             translator = translator,
             isProTunV1FeatureFlagEnabled = FakeIsProTunV1FeatureFlagEnabled(true),
+            localProxyState = LocalProxyState(),
         )
     }
 

@@ -86,7 +86,7 @@ class AutoConnectOnBootWorker  @AssistedInject constructor(
     private fun createForegroundInfo() = ForegroundInfo(
         Constants.NOTIFICATION_ID,
         notificationHelper.get().buildNotification(),
-        ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
     )
 
     private suspend fun connect(settings: LocalUserSettings) {

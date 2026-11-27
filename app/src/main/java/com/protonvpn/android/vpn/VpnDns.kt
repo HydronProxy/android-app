@@ -21,22 +21,17 @@ package com.protonvpn.android.vpn
 
 import android.os.Build
 import androidx.annotation.VisibleForTesting
-import com.protonvpn.android.concurrency.VpnDispatcherProvider
 import com.protonvpn.android.logging.AppDNS
 import com.protonvpn.android.logging.ProtonLogger
-import com.protonvpn.android.utils.Constants
 import com.protonvpn.android.utils.runCatchingCheckedExceptions
+import com.protonvpn.android.vpn.proxy.LocalProxyState
 import dagger.Reusable
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.selects.select
 import okhttp3.Dns
 import org.xbill.DNS.Lookup
 import org.xbill.DNS.SimpleResolver
@@ -48,14 +43,10 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
 
-const val SYSTEM_DNS_HEAD_START = 20L
-
 //TODO: add support in core
 @Reusable
 class VpnDns(
-    private val mainScope: CoroutineScope,
     private val inTunnel: StateFlow<Boolean>,
-    private val dispatcherProvider: VpnDispatcherProvider,
     private val systemResolver: suspend (String) -> List<InetAddress>,
     private val protonResolver: suspend (String) -> List<InetAddress>,
 ) : Dns {
@@ -64,14 +55,12 @@ class VpnDns(
     constructor(
         mainScope: CoroutineScope,
         vpnStateMonitor: VpnStateMonitor,
-        dispatcherProvider: VpnDispatcherProvider,
+        localProxyState: LocalProxyState,
     ) : this(
-        mainScope = mainScope,
-        inTunnel = vpnStateMonitor.internalVpnProtocolState.map { it != VpnState.Disabled }
+        inTunnel = vpnStateMonitor.internalVpnProtocolState.map { it == VpnState.Connected }
             .stateIn(mainScope, SharingStarted.Eagerly, false),
-        dispatcherProvider = dispatcherProvider,
         systemResolver = ::systemResolver,
-        protonResolver = ::protonResolver,
+        protonResolver = { hostname -> localServerResolver(hostname, localProxyState.dnsPort) },
     )
 
     @Throws(UnknownHostException::class)
@@ -80,25 +69,14 @@ class VpnDns(
     }
 
     @VisibleForTesting
-    suspend fun lookupSuspend(hostname: String): List<InetAddress> = coroutineScope {
+    suspend fun lookupSuspend(hostname: String): List<InetAddress> {
+        // The system resolver is outside of the tunnel, so don't use it while the API traffic goes through the tunnel.
         val result = if (!inTunnel.value || customLookupNotAvailable()) {
             systemResolver(hostname)
         } else {
-            // When connected with VPN protocol but not authenticated, system's private DNS
-            // might not be reachable. To resolve our API use proton VPN server's DNS in parallel.
-            select {
-                async(mainScope.coroutineContext + dispatcherProvider.Io) {
-                    // Give system DNS a small head start, so if it's using cached value we don't
-                    // start Proton DNS unnecessarily.
-                    delay(SYSTEM_DNS_HEAD_START)
-                    protonResolver(hostname)
-                }.onAwait { it }
-                async(mainScope.coroutineContext + dispatcherProvider.Io) {
-                    systemResolver(hostname)
-                }.onAwait { it }
-            }
+            protonResolver(hostname)
         }
-        result.ifEmpty {
+        return result.ifEmpty {
             val fallback = when (hostname) {
                 "dns.google" -> "8.8.8.8"
                 "dns.quad9.net" -> "9.9.9.9"
@@ -129,11 +107,13 @@ private fun systemResolver(hostname: String): List<InetAddress> =
         emptyList()
     }
 
-private fun protonResolver(hostname: String): List<InetAddress> =
-    resolveHostname(hostname, Constants.PROTON_DNS_LOCAL_IP)
+// The local DNS server forwards to the tunnel's DNS servers. If it's not running, there's no way into the tunnel.
+private fun localServerResolver(hostname: String, port: Int?): List<InetAddress> =
+    if (port != null) resolveHostname(hostname, port) else systemResolver(hostname)
 
-private fun resolveHostname(hostname: String, dnsServer: String): List<InetAddress> = {
-    val resolver = SimpleResolver(dnsServer)
+private fun resolveHostname(hostname: String, port: Int): List<InetAddress> = {
+    val resolver = SimpleResolver("127.0.0.1")
+    resolver.port = port
     resolver.timeout = 2.seconds.toJavaDuration()
     val lookup = Lookup(hostname, Type.A)
     lookup.setResolver(resolver)

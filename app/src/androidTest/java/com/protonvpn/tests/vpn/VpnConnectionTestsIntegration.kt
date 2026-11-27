@@ -368,7 +368,7 @@ class VpnConnectionTestsIntegration {
             serverManager = serverManager2,
             scope = scope.backgroundScope,
             now = clock,
-            currentVpnServiceProvider = mockk(relaxed = true),
+            proxyEngine = mockk(relaxed = true),
             currentUser = currentUser,
             getSmartProtocols = getSmartProtocols,
             powerManager = { appContext.getSystemService(Context.POWER_SERVICE) as PowerManager },

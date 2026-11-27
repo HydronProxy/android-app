@@ -40,6 +40,7 @@ import com.protonvpn.android.redesign.settings.ui.customdns.AddNewDnsScreen
 import com.protonvpn.android.redesign.settings.ui.customdns.CustomDnsScreen
 import com.protonvpn.android.redesign.settings.ui.customdns.CustomDnsViewState
 import com.protonvpn.android.redesign.vpn.ui.ConnectIntentPrimaryLabel
+import com.protonvpn.android.settings.data.KillSwitchMode
 import com.protonvpn.android.settings.data.SplitTunnelingMode
 import com.protonvpn.android.theme.ThemeType
 import com.protonvpn.android.update.AppUpdateBannerState
@@ -79,6 +80,7 @@ fun SettingsCredentialless() {
             onIconChangeClick = {},
             onSplitTunnelClick = {},
             onAlwaysOnClick = {},
+            onProxyClick = {},
             onNetShieldUpgradeClick = {},
             onThirdPartyLicensesClick = {},
             onConnectionPreferencesClick = {},
@@ -118,6 +120,7 @@ fun SettingsPaidProfileConnected() {
             onIconChangeClick = {},
             onSplitTunnelClick = {},
             onAlwaysOnClick = {},
+            onProxyClick = {},
             onNetShieldUpgradeClick = {},
             onThirdPartyLicensesClick = {},
             onConnectionPreferencesClick = {},
@@ -309,7 +312,7 @@ fun AddNewDnsScreenErrorPreview() {
 
 private class SettingsData(isFree: Boolean, connectedToProfile: Boolean = false, isPrivateDnsActive: Boolean = false) {
     private val splitTunneling = SettingViewState.SplitTunneling(
-        false, SplitTunnelingMode.EXCLUDE_ONLY, listOf(), listOf(), isFree
+        false, SplitTunnelingMode.EXCLUDE_ONLY, listOf(), isFree
     )
     val overrideInfo = if (connectedToProfile) SettingsViewModel.ProfileOverrideInfo(ConnectIntentPrimaryLabel.Profile(
         "name",
@@ -363,6 +366,8 @@ private class SettingsData(isFree: Boolean, connectedToProfile: Boolean = false,
         profileOverrideInfo = overrideInfo,
         netShield = netshield,
         splitTunneling = splitTunneling,
+        killSwitch = SettingViewState.KillSwitch(isEnabled = true, mode = KillSwitchMode.Standard),
+        proxy = SettingViewState.Proxy(hasServerError = false),
         vpnAccelerator = vpnAccelerator,
         showSignOut = false,
         accountScreenEnabled = false,

@@ -27,7 +27,7 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <uses-feature
         android:name="android.hardware.touchscreen"
@@ -124,8 +124,6 @@
             android:name=".tv.settings.netshield.TvSettingsNetShieldActivity" />
         <activity
             android:name=".tv.settings.protocol.TvSettingsProtocolActivity" />
-        <activity
-            android:name=".tv.settings.splittunneling.TvSettingsSplitTunnelingActivity" />
         <activity
             android:name=".tv.upsell.TvUpsellActivity" />
 
@@ -328,19 +326,11 @@
         <service
             android:name=".vpn.wireguard.WireguardWrapperService"
             android:exported="false"
-            android:foregroundServiceType="systemExempted"
-            android:permission="android.permission.BIND_VPN_SERVICE"
-            tools:ignore="ForegroundServicePermission">
-            <intent-filter>
-                <action android:name="android.net.VpnService" />
-            </intent-filter>
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local SOCKS5 proxy and DNS server used by other apps" />
         </service>
-        <service
-            android:name="com.wireguard.android.backend.GoBackend$VpnService"
-            android:exported="false"
-            android:foregroundServiceType="systemExempted"
-            tools:ignore="ForegroundServicePermission"
-            tools:node="merge" />
         <!-- nosemgrep: java.android.security.exported_activity -->
         <service
             android:name=".components.QuickTileService"
@@ -359,8 +349,7 @@
             android:process=":app_info_service" />
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
-            android:foregroundServiceType="systemExempted"
-            tools:ignore="ForegroundServicePermission"
+            android:foregroundServiceType="specialUse"
             tools:node="merge" />
 
         <receiver
@@ -368,6 +357,13 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".vpn.proxy.ProxyBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
         <receiver
@@ -458,8 +454,6 @@
         <activity
             android:name=".ui.login.TroubleshootActivity"
             android:label="@string/activityTroubleshootTitle" />
-        <activity
-            android:name=".ui.settings.SettingsSplitTunnelAppsActivity" />
         <activity
             android:name=".ui.settings.SettingsSplitTunnelIpsActivity" />
         <activity

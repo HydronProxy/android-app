@@ -24,11 +24,13 @@ import android.content.Context
 import android.content.Intent
 import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.logging.Setting
+import com.protonvpn.android.logging.UiConnect
 import com.protonvpn.android.logging.UiDisconnect
 import com.protonvpn.android.logging.logUiSettingChange
 import com.protonvpn.android.models.config.VpnProtocol
 import com.protonvpn.android.redesign.recents.data.ConnectIntentData
 import com.protonvpn.android.redesign.recents.data.toAnyConnectIntent
+import com.protonvpn.android.redesign.recents.usecases.GetQuickConnectIntent
 import com.protonvpn.android.settings.data.CurrentUserLocalSettingsManager
 import com.protonvpn.android.vpn.ConnectTrigger
 import com.protonvpn.android.vpn.DisconnectTrigger
@@ -46,12 +48,27 @@ class NotificationActionReceiver : BroadcastReceiver() {
     @Inject lateinit var vpnConnectionManager: VpnConnectionManager
     @Inject lateinit var notificationHelper: NotificationHelper
     @Inject lateinit var userSettingsManager: CurrentUserLocalSettingsManager
+    @Inject lateinit var quickConnectIntent: GetQuickConnectIntent
 
     override fun onReceive(context: Context?, intent: Intent?) {
         when (intent?.action) {
             DISCONNECT_ACTION -> {
                 ProtonLogger.log(UiDisconnect, "notification")
                 vpnConnectionManager.disconnect(DisconnectTrigger.Notification("user via notification"))
+            }
+            CONNECT_ACTION -> {
+                ProtonLogger.log(UiConnect, "notification")
+                val pendingResult = goAsync()
+                mainScope.launch {
+                    try {
+                        vpnConnectionManager.connectInBackground(
+                            quickConnectIntent(),
+                            ConnectTrigger.Notification("user via notification")
+                        )
+                    } finally {
+                        pendingResult.finish()
+                    }
+                }
             }
             SMART_PROTOCOL_ACTION -> {
                 val connectIntentData = intent.getSerializableExtra(EXTRA_SWITCH_INTENT) as ConnectIntentData
@@ -75,6 +92,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
     companion object {
         const val DISCONNECT_ACTION = "DISCONNECT_ACTION"
+        const val CONNECT_ACTION = "CONNECT_ACTION"
         const val SMART_PROTOCOL_ACTION = "SMART_PROTOCOL_ACTION"
         const val EXTRA_SWITCH_INTENT = "SWITCH_INFORMATION"
 

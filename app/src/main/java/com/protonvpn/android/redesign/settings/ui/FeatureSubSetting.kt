@@ -166,9 +166,11 @@ fun LazyListScope.addFeatureSettingItems(
     onLearnMore: () -> Unit,
     onToggle: (Boolean) -> Unit,
     itemModifier: Modifier = Modifier,
+    imageModifier: Modifier = Modifier,
 ) {
     addFeatureSettingItems(
         imageRes = imageRes,
+        imageModifier = imageModifier,
         title = { stringResource(setting.titleRes) },
         description = {
             setting.descriptionText()?.let { descriptionText ->
@@ -207,13 +209,14 @@ private fun LazyListScope.addFeatureSettingItems(
     @DrawableRes imageRes: Int,
     title: @Composable () -> String,
     itemModifier: Modifier = Modifier,
+    imageModifier: Modifier = Modifier,
     description: @Composable (() -> Unit)? = null,
 ) {
     item {
         Image(
             painterResource(imageRes),
             contentDescription = null,
-            modifier = itemModifier.padding(top = 16.dp)
+            modifier = itemModifier.padding(top = 16.dp).then(imageModifier)
         )
     }
     item {

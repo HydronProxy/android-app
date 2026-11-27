@@ -44,6 +44,7 @@ object SubSettingsScreen : Screen<SubSettingsScreen.Type, RootNav>("subSettingsS
         NatType,
         NetShield,
         Protocol,
+        Proxy,
         SplitTunneling,
         Theme,
         VpnAccelerator,

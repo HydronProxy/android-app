@@ -180,6 +180,9 @@ fun SettingsRoute(
                 onAlwaysOnClick = {
                     onNavigateToSubSetting(SubSettingsScreen.Type.KillSwitch)
                 },
+                onProxyClick = {
+                    onNavigateToSubSetting(SubSettingsScreen.Type.Proxy)
+                },
                 onProtocolClick = {
                     onOverrideSettingClick(OverrideType.Protocol) {
                         onNavigateToSubSetting(SubSettingsScreen.Type.Protocol)
@@ -259,6 +262,7 @@ fun SettingsView(
     onSplitTunnelClick: () -> Unit,
     onSplitTunnelUpgrade: () -> Unit,
     onAlwaysOnClick: () -> Unit,
+    onProxyClick: () -> Unit,
     onConnectionPreferencesClick: () -> Unit,
     onProtocolClick: () -> Unit,
     onVpnAcceleratorClick: () -> Unit,
@@ -319,7 +323,8 @@ fun SettingsView(
                 onNetShieldUpgrade = onNetShieldUpgradeClick,
                 onSplitTunnelClick = onSplitTunnelClick,
                 onSplitTunnelUpgrade = onSplitTunnelUpgrade,
-                onAlwaysOnClick = onAlwaysOnClick
+                onAlwaysOnClick = onAlwaysOnClick,
+                onProxyClick = onProxyClick,
             )
             Category(
                 modifier = horizontalItemPadding,
@@ -480,6 +485,7 @@ private fun ColumnScope.FeatureCategory(
     onSplitTunnelClick: () -> Unit,
     onSplitTunnelUpgrade: () -> Unit,
     onAlwaysOnClick: () -> Unit,
+    onProxyClick: () -> Unit,
 ) {
     Category(
         modifier = modifier.padding(start = 16.dp, end = 16.dp),
@@ -509,10 +515,17 @@ private fun ColumnScope.FeatureCategory(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             SettingRowWithIcon(
                 icon = R.drawable.ic_kill_switch,
-                title = stringResource(id = R.string.settings_kill_switch_title),
+                title = stringResource(id = viewState.killSwitch.titleRes),
+                settingValue = viewState.killSwitch.settingValueView,
                 onClick = onAlwaysOnClick
             )
         }
+        SettingRowWithIcon(
+            icon = CoreR.drawable.ic_proton_globe,
+            title = stringResource(id = viewState.proxy.titleRes),
+            settingValue = viewState.proxy.settingValueView,
+            onClick = onProxyClick
+        )
     }
 }
 

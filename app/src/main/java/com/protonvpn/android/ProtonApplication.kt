@@ -83,6 +83,7 @@ import com.protonvpn.android.vpn.VpnConnectionErrorHandler
 import com.protonvpn.android.vpn.VpnConnectionObservability
 import com.protonvpn.android.vpn.VpnErrorUIManager
 import com.protonvpn.android.vpn.autoconnect.AutoConnectBootReceiverController
+import com.protonvpn.android.vpn.proxy.ProxyManager
 import com.protonvpn.android.widget.WidgetStateUpdater
 import com.protonvpn.android.widget.data.WidgetTracker
 import dagger.hilt.EntryPoint
@@ -168,6 +169,7 @@ open class ProtonApplication : Application() {
         val goLangCrashReporter: dagger.Lazy<GoLangCrashReporter>
         val populateInitialProfiles: PopulateInitialProfiles
         val profileAutoOpenHandler: ProfileAutoOpenHandler
+        val proxyManager: ProxyManager
     }
 
     protected var lastMainProcessExitReason: Int? = null
@@ -238,6 +240,7 @@ open class ProtonApplication : Application() {
         dependencies.quickTileDataStoreUpdater.start()
         dependencies.populateInitialProfiles.start()
         dependencies.profileAutoOpenHandler.start()
+        dependencies.proxyManager.start()
         dependencies.purchasesEnabledUpdater.start()
         dependencies.recentsValidator
         dependencies.reviewTracker

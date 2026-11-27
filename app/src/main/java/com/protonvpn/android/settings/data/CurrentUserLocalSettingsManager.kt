@@ -58,6 +58,9 @@ class CurrentUserLocalSettingsManager @Inject constructor(
     suspend fun updateDefaultProfile(id: UUID?) =
         update { current -> current.copy(defaultProfileId = id) }
 
+    suspend fun updateProxy(transform: (ProxySettings) -> ProxySettings) =
+        update { current -> current.copy(proxy = transform(current.proxy)) }
+
     suspend fun updateMtuSize(newSize: Int) =
         update { current -> current.copy(mtuSize = newSize) }
 

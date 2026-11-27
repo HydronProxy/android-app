@@ -22,10 +22,10 @@ package com.protonvpn.android.vpn
 import androidx.annotation.VisibleForTesting
 import com.protonvpn.android.redesign.vpn.usecases.SettingsForConnection
 import com.protonvpn.android.settings.data.LocalUserSettings
-import com.protonvpn.android.utils.mapState
 import dagger.Reusable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -40,10 +40,9 @@ class IsPrivateDnsActiveFlow @VisibleForTesting constructor(
     private val flow: StateFlow<Boolean>,
 ) : StateFlow<Boolean> by flow {
 
+    // Android's Private DNS can't override the DNS server that the proxy's clients use.
     @Inject
-    constructor(connectivityMonitor: ConnectivityMonitor) : this(
-        connectivityMonitor.isPrivateDnsActive.mapState { it == true }
-    )
+    constructor() : this(MutableStateFlow(false))
 }
 
 @Reusable

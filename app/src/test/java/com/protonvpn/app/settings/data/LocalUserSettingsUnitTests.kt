@@ -22,7 +22,9 @@ package com.protonvpn.app.settings.data
 import com.protonvpn.android.models.config.TransmissionProtocol
 import com.protonvpn.android.models.config.VpnProtocol
 import com.protonvpn.android.settings.data.CustomDnsSettings
+import com.protonvpn.android.settings.data.KillSwitchMode
 import com.protonvpn.android.settings.data.LocalUserSettings
+import com.protonvpn.android.settings.data.ProxySettings
 import com.protonvpn.android.settings.data.SplitTunnelingMode
 import com.protonvpn.android.settings.data.SplitTunnelingSettings
 import com.protonvpn.android.theme.ThemeType
@@ -74,6 +76,16 @@ class LocalUserSettingsUnitTests {
                 "customDns": {
                     "enabled": false,
                     "rawDnsList": []
+                },
+                "proxy": {
+                    "port": 1080,
+                    "dnsPort": 1053,
+                    "useCustomDnsWhenDisconnected": false,
+                    "isAuthEnabled": false,
+                    "username": "",
+                    "password": "",
+                    "isKillSwitchEnabled": false,
+                    "killSwitchMode": "Standard"
                 }
             }
         """.trimIndent()
@@ -130,6 +142,16 @@ class LocalUserSettingsUnitTests {
                     "rawDnsList": [
                         "9.9.9.9"
                     ]
+                },
+                "proxy": {
+                    "port": 2000,
+                    "dnsPort": 2001,
+                    "useCustomDnsWhenDisconnected": true,
+                    "isAuthEnabled": true,
+                    "username": "user",
+                    "password": "pass",
+                    "isKillSwitchEnabled": true,
+                    "killSwitchMode": "Advanced"
                 }
             }
         """.trimIndent()
@@ -159,7 +181,17 @@ class LocalUserSettingsUnitTests {
             customDns = CustomDnsSettings(
                 toggleEnabled = true,
                 rawDnsList = listOf("9.9.9.9")
-            )
+            ),
+            proxy = ProxySettings(
+                port = 2000,
+                dnsPort = 2001,
+                useCustomDnsWhenDisconnected = true,
+                isAuthEnabled = true,
+                username = "user",
+                password = "pass",
+                isKillSwitchEnabled = true,
+                killSwitchMode = KillSwitchMode.Advanced,
+            ),
         )
 
         val decodedSettings = json.decodeFromString<LocalUserSettings>(settingsJson)

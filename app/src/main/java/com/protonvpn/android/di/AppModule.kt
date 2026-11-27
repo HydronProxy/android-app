@@ -127,6 +127,10 @@ import com.protonvpn.android.vpn.VpnConnect
 import com.protonvpn.android.vpn.VpnConnectionManager
 import com.protonvpn.android.vpn.VpnPermissionDelegate
 import com.protonvpn.android.vpn.VpnServicePermissionDelegate
+import com.protonvpn.android.vpn.proxy.ProxyEngine
+import com.protonvpn.android.vpn.proxy.ProxyServiceLauncher
+import com.protonvpn.android.vpn.proxy.ProxyServiceLauncherImpl
+import com.protonvpn.android.vpn.proxy.WgAndroidProxyEngine
 import com.protonvpn.android.vpn.usecases.GetTruncationMustHaveIDs
 import com.protonvpn.android.vpn.usecases.GetTruncationMustHaveIDsImpl
 import com.protonvpn.android.vpn.usecases.IsProTunV1FeatureFlagEnabled
@@ -275,6 +279,12 @@ object AppModuleProd {
 
         @Binds
         fun bindVpnPrepareDelegate(delegate: VpnServicePermissionDelegate): VpnPermissionDelegate
+
+        @Binds
+        fun bindProxyEngine(impl: WgAndroidProxyEngine): ProxyEngine
+
+        @Binds
+        fun bindProxyServiceLauncher(impl: ProxyServiceLauncherImpl): ProxyServiceLauncher
 
         @Binds
         fun bindTelemetryReporter(impl: DefaultTelemetryReporter): TelemetryReporter

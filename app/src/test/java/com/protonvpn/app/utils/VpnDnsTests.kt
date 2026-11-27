@@ -19,14 +19,10 @@
 
 package com.protonvpn.app.utils
 
-import com.protonvpn.android.vpn.SYSTEM_DNS_HEAD_START
 import com.protonvpn.android.vpn.VpnDns
-import com.protonvpn.test.shared.TestDispatcherProvider
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -39,16 +35,10 @@ import kotlin.test.assertTrue
 class VpnDnsTests {
 
     lateinit var testScope: TestScope
-    lateinit var testDispatcherProvider: TestDispatcherProvider
 
     var calledSystem = false
     var calledProton = false
 
-    suspend fun longSystemResolver(hostname: String): List<InetAddress> {
-        calledSystem = true
-        delay(100)
-        return listOf(InetAddress.getByAddress(byteArrayOf(1,1,1,1)))
-    }
     fun systemResolver(hostname: String): List<InetAddress> {
         calledSystem = true
         return listOf(InetAddress.getByAddress(byteArrayOf(1,1,1,1)))
@@ -62,13 +52,11 @@ class VpnDnsTests {
     fun setup() {
         val testDispatcher = UnconfinedTestDispatcher()
         testScope = TestScope(testDispatcher)
-        testDispatcherProvider = TestDispatcherProvider(testDispatcher)
     }
 
     @Test
     fun `WHEN outside tunnel THEN is using system dns`() = testScope.runTest {
-        val dns = VpnDns(this, inTunnel = MutableStateFlow(false),
-            testDispatcherProvider, ::systemResolver, ::protonResolver)
+        val dns = VpnDns(inTunnel = MutableStateFlow(false), ::systemResolver, ::protonResolver)
         val result = dns.lookupSuspend("example.com")
         assertTrue(calledSystem)
         assertFalse(calledProton)
@@ -76,30 +64,17 @@ class VpnDnsTests {
     }
 
     @Test
-    fun `GIVEN in tunnel and fast system DNS lookup THEN proton DNS is not used`() = testScope.runTest {
-        val dns = VpnDns(this, inTunnel = MutableStateFlow(true),
-            testDispatcherProvider, ::systemResolver, ::protonResolver)
+    fun `GIVEN in tunnel THEN only the DNS inside of the tunnel is used`() = testScope.runTest {
+        val dns = VpnDns(inTunnel = MutableStateFlow(true), ::systemResolver, ::protonResolver)
         val result = dns.lookupSuspend("example.com")
-        assertTrue(calledSystem)
-        assertFalse(calledProton)
-        assertEquals(listOf(InetAddress.getByAddress(byteArrayOf(1,1,1,1))), result)
-    }
-
-    @Test
-    fun `GIVEN in tunnel and slow system DNS lookup THEN proton DNS is used`() = testScope.runTest {
-        val dns = VpnDns(this, inTunnel = MutableStateFlow(true),
-            testDispatcherProvider, ::longSystemResolver, ::protonResolver)
-        val result = dns.lookupSuspend("example.com")
-        assertTrue(calledSystem)
+        assertFalse(calledSystem)
         assertTrue(calledProton)
         assertEquals(listOf(InetAddress.getByAddress(byteArrayOf(2,2,2,2))), result)
-        assertEquals(SYSTEM_DNS_HEAD_START, currentTime)
     }
 
     @Test
     fun `GIVEN resolvers fail THEN hardcoded values for known DoH providers is used`() = testScope.runTest {
-        val dns = VpnDns(this, inTunnel = MutableStateFlow(false),
-            testDispatcherProvider, { emptyList() }, { emptyList() })
+        val dns = VpnDns(inTunnel = MutableStateFlow(false), { emptyList() }, { emptyList() })
         val result = dns.lookupSuspend("dns.google")
         assertEquals(listOf(InetAddress.getByAddress(byteArrayOf(8,8,8,8))), result)
     }

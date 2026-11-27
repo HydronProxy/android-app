@@ -148,7 +148,7 @@ dependencies {
     implementation(libs.google.guava)
 
     implementation(libs.proton.test.fusion)
-    implementation(libs.proton.vpn.govpnlib)
+    compileOnly(files("../app/libs/go-vpn-lib.aar")) // The app provides it at runtime.
 
     implementation(libs.kotlinx.coroutines.test) {
         // https://github.com/Kotlin/kotlinx.coroutines/tree/master/kotlinx-coroutines-debug#debug-agent-and-android

@@ -67,6 +67,7 @@ import androidx.tv.material3.Text
 import com.protonvpn.android.R
 import com.protonvpn.android.components.BaseTvActivity
 import com.protonvpn.android.base.ui.collectAsEffect
+import com.protonvpn.android.redesign.settings.ui.TvCustomDnsWhenDisconnectedToggle
 import com.protonvpn.android.tv.buttons.TvSolidButton
 import com.protonvpn.android.tv.dialogs.TvAlertDialog
 import com.protonvpn.android.tv.drawers.TvModalDrawer
@@ -370,6 +371,12 @@ private fun TvSettingsCustomDnsContent(
                         text = stringResource(id = R.string.settings_add_dns_title),
                         onClick = onAddNewCustomDns,
                     )
+                }
+
+                if (viewState.customDnsCount > 0) {
+                    item {
+                        TvCustomDnsWhenDisconnectedToggle(modifier = Modifier.padding(top = 16.dp))
+                    }
                 }
 
                 item {

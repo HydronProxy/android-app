@@ -302,7 +302,6 @@ class TvHomeFragment : BaseTvBrowseFragment() {
 
         val settingsCards = buildList {
             add(SettingsNetShieldCard(getString(R.string.settings_netshield_title), isFreeUser))
-            add(SettingsSplitTunnelingCard(getString(R.string.tv_card_split_tunneling_label), isFreeUser))
             add(SettingsProtocolCard(getString(R.string.tv_card_protocol_label)))
             if (showAutoConnectSetting) {
                 add(SettingsAutoConnectCard(getString(R.string.settings_autoconnect_title)))

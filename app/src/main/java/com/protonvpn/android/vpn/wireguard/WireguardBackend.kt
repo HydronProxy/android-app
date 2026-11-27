@@ -20,7 +20,6 @@ package com.protonvpn.android.vpn.wireguard
  */
 
 import android.content.Context
-import android.os.Build
 import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.concurrency.VpnDispatcherProvider
 import com.protonvpn.android.logging.ConnError
@@ -48,8 +47,8 @@ import com.protonvpn.android.vpn.PrepareForConnection
 import com.protonvpn.android.vpn.PrepareResult
 import com.protonvpn.android.vpn.VpnBackend
 import com.protonvpn.android.vpn.VpnState
-import com.protonvpn.android.vpn.alwayson.VpnAlwaysOn
-import com.protonvpn.android.vpn.alwayson.VpnAlwaysOnStorage
+import com.protonvpn.android.vpn.proxy.LocalProxyState
+import com.protonvpn.android.vpn.proxy.ProxyEngine
 import com.protonvpn.android.vpn.usecases.ServerNameTopStrategyEnabled
 import com.wireguard.android.backend.BackendException
 import com.wireguard.android.backend.GoBackend
@@ -68,7 +67,6 @@ import okhttp3.OkHttpClient
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.util.concurrent.CancellationException
-import java.util.concurrent.TimeoutException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -94,21 +92,26 @@ class WireguardBackend @Inject constructor(
     foregroundActivityTracker: ForegroundActivityTracker,
     @SharedOkHttpClient okHttp: OkHttpClient,
     private val serverNameTopStrategyEnabled: ServerNameTopStrategyEnabled,
-    private val vpnAlwaysOnStorage: VpnAlwaysOnStorage,
+    localProxyState: LocalProxyState,
+    private val proxyEngine: ProxyEngine,
 ) : VpnBackend(
     settingsForConnection, certificateRepository, networkManager, networkCapabilitiesFlow, VpnProtocol.WireGuard, mainScope,
-    dispatcherProvider, localAgentUnreachableTracker, currentUser, getNetZone, foregroundActivityTracker, okHttp
+    dispatcherProvider, localAgentUnreachableTracker, currentUser, getNetZone, foregroundActivityTracker, okHttp,
+    shouldWaitForTunnelVerified = false, // The system doesn't see the tunnel.
 ) {
     private val wireGuardIo = dispatcherProvider.newSingleThreadDispatcherForInifiniteIo()
-    private val backend: GoBackend by lazy { GoBackend(WireguardContextWrapper(context)) }
+    private val backend: GoBackend by lazy { GoBackend() }
 
     private var monitoringJob: Job? = null
-    private var service: WireguardWrapperService? = null
     private val testTunnel = WireGuardTunnel(
         name = Constants.WIREGUARD_TUNNEL_NAME,
         config = null,
         state = Tunnel.State.DOWN
     )
+
+    init {
+        localProxyState.vpnProtocolState = internalVpnProtocolState
+    }
 
     override suspend fun prepareForConnection(
         connectIntent: AnyConnectIntent,
@@ -155,28 +158,7 @@ class WireguardBackend @Inject constructor(
                 if (serverNameTopStrategyEnabled()) ServerNameStrategy.ServerNameTop
                 else ServerNameStrategy.ServerNameRandom
             withContext(wireGuardIo) {
-                try {
-                    backend.setState(testTunnel, Tunnel.State.UP, config, transmissionStr, serverNameStrategy.value)
-                    if (Build.VERSION.SDK_INT >= 29) {
-                        ProtonLogger.logCustom(LogCategory.CONN_WIREGUARD, "Wireguard always-on=${service?.isAlwaysOn} kill-switch=${service?.isLockdownEnabled}")
-
-                        service?.let { vpnService ->
-                            vpnAlwaysOnStorage.setVpnAlwaysOn(
-                                VpnAlwaysOn(
-                                    isEnabled = vpnService.isAlwaysOn,
-                                    isLockdownEnabled = vpnService.isLockdownEnabled,
-                                )
-                            )
-                        }
-                    }
-                } catch (e: BackendException) {
-                    if (e.reason == BackendException.Reason.UNABLE_TO_START_VPN && e.cause is TimeoutException) {
-                        // GoBackend waits only 2s for the VPN service to start. Sometimes this is not enough, retry.
-                        backend.setState(testTunnel, Tunnel.State.UP, config, transmissionStr, serverNameStrategy.value)
-                    } else {
-                        throw e
-                    }
-                }
+                backend.setState(testTunnel, Tunnel.State.UP, config, transmissionStr, serverNameStrategy.value)
                 startMonitoringJob()
             }
         } catch (e: SecurityException) {
@@ -258,8 +240,17 @@ class WireguardBackend @Inject constructor(
         }
     }
 
+    // Nothing may leak while the tunnel is closed for reconnecting.
+    override suspend fun reconnect() {
+        proxyEngine.setSwitchingConnection(true)
+        try {
+            super.reconnect()
+        } finally {
+            proxyEngine.setSwitchingConnection(false)
+        }
+    }
+
     override suspend fun closeVpnTunnel(withStateChange: Boolean) {
-        service?.close()
         if (withStateChange) {
             // Set state to disabled right away to give app some time to close notification
             // as the service might be killed right away on disconnection
@@ -269,14 +260,6 @@ class WireguardBackend @Inject constructor(
         withContext(wireGuardIo) {
             backend.setState(testTunnel, Tunnel.State.DOWN, null)
         }
-    }
-
-    fun serviceCreated(vpnService: WireguardWrapperService) {
-        service = vpnService
-    }
-
-    fun serviceDestroyed() {
-        service = null
     }
 
     private fun handleConnectException(e: Exception) {

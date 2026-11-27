@@ -13,7 +13,9 @@ permissions:
   contents: read
 
 env:
-  ANDROID_VPN_RUST_TAG: 1.0.52+20261104
+  ANDROID_VPN_RUST_TAG: 20261104
+  GO_VPN_LIB_TAG: 20261126
+  WIREGUARD_ANDROID_TAG: 20261126
 
 jobs:
   test:
@@ -41,6 +43,22 @@ jobs:
           repository: HydronProxy/android-vpn-rust
           tag: ${{ env.ANDROID_VPN_RUST_TAG }}
           fileName: android-vpn-rust.aar
+          out-file-path: app/libs
+
+      - name: Download go-vpn-lib
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: HydronProxy/go-vpn-lib
+          tag: ${{ env.GO_VPN_LIB_TAG }}
+          fileName: go-vpn-lib.aar
+          out-file-path: app/libs
+
+      - name: Download wireguard-android
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: HydronProxy/wireguard-android
+          tag: ${{ env.WIREGUARD_ANDROID_TAG }}
+          fileName: wireguard-android.aar
           out-file-path: app/libs
 
       - name: Run tests
@@ -72,6 +90,22 @@ jobs:
           repository: HydronProxy/android-vpn-rust
           tag: ${{ env.ANDROID_VPN_RUST_TAG }}
           fileName: android-vpn-rust.aar
+          out-file-path: app/libs
+
+      - name: Download go-vpn-lib
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: HydronProxy/go-vpn-lib
+          tag: ${{ env.GO_VPN_LIB_TAG }}
+          fileName: go-vpn-lib.aar
+          out-file-path: app/libs
+
+      - name: Download wireguard-android
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: HydronProxy/wireguard-android
+          tag: ${{ env.WIREGUARD_ANDROID_TAG }}
+          fileName: wireguard-android.aar
           out-file-path: app/libs
 
       # R8 and lint only run on release builds

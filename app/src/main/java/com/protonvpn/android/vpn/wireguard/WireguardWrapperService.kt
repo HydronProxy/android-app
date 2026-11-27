@@ -18,68 +18,50 @@ package com.protonvpn.android.vpn.wireguard
  * along with ProtonVPN.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import android.app.Service
 import android.content.Intent
-import android.net.VpnService
+import android.os.IBinder
 import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.logging.LogCategory
+import com.protonvpn.android.logging.LogLevel
 import com.protonvpn.android.logging.ProtonLogger
-import com.protonvpn.android.managed.ManagedConfig
 import com.protonvpn.android.models.vpn.ConnectionParams
 import com.protonvpn.android.notifications.NotificationHelper
-import com.protonvpn.android.redesign.recents.usecases.GetQuickConnectIntent
 import com.protonvpn.android.utils.Constants
-import com.protonvpn.android.vpn.CurrentVpnServiceProvider
 import com.protonvpn.android.vpn.VpnConnectionManager
-import com.protonvpn.android.vpn.VpnStateMonitor
-import com.wireguard.android.backend.GoBackend
+import com.protonvpn.android.vpn.proxy.ProxyManager
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Keeps the process alive for the local proxy, which ProxyManager runs. There is no VpnService anymore.
 @AndroidEntryPoint
-class WireguardWrapperService : GoBackend.VpnService() {
+class WireguardWrapperService : Service() {
 
     @Inject lateinit var notificationHelper: NotificationHelper
-    @Inject lateinit var wireguardBackend: WireguardBackend
     @Inject lateinit var connectionManager: VpnConnectionManager
-    @Inject lateinit var currentVpnServiceProvider: CurrentVpnServiceProvider
     @Inject lateinit var currentUser: CurrentUser
-    @Inject lateinit var vpnStateMonitor: VpnStateMonitor
-    @Inject lateinit var quickConnectIntent: dagger.Lazy<GetQuickConnectIntent>
-    @Inject lateinit var mainScope: CoroutineScope
-    @Inject lateinit var managedConfig: ManagedConfig
-
-    override fun onCreate() {
-        super.onCreate()
-        wireguardBackend.serviceCreated(this)
-        currentVpnServiceProvider.onVpnServiceCreated(WireguardBackend::class, this)
-    }
+    @Inject lateinit var proxyManager: ProxyManager
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         ProtonLogger.logCustom(LogCategory.CONN_CONNECT, "Wireguard service started with intent: $intent")
 
-        // Decision whether to keep the service running might take a moment (e.g. due to Smart Protocol pings) so
-        // let's keep it in foreground to protect it from being killed by the system.
-        if (intent?.action != VpnService.SERVICE_INTERFACE) {
+        try {
             startForeground(Constants.NOTIFICATION_ID, notificationHelper.buildNotification())
+        } catch (e: IllegalStateException) {
+            // A sticky restart from the background may not be allowed to enter foreground. The proxy works until the
+            // system stops the service, after which its ports are closed and clients are blocked.
+            ProtonLogger.logCustom(LogLevel.WARN, LogCategory.CONN, "Unable to enter foreground: $e")
         }
 
-        when {
-            intent == null -> {
-                if (currentUser.vpnUserBlocking() != null && handleProcessRestore())
-                    return START_STICKY
-
-            }
-            intent.action == VpnService.SERVICE_INTERFACE -> {
-                if ((managedConfig.isManaged || currentUser.vpnUserBlocking() != null) && handleAlwaysOn())
-                    return START_STICKY
-            }
-            else ->
-                return START_STICKY
+        // Regardless of the intent: ProxyManager can also start the service while the process is coming back.
+        // It's a no-op unless the process has just started and a connection was active before.
+        if (currentUser.vpnUserBlocking() != null) {
+            handleProcessRestore()
         }
-        return START_NOT_STICKY
+        return START_STICKY
     }
+
+    override fun onBind(intent: Intent?): IBinder? = null
 
     private fun handleProcessRestore(): Boolean {
         ConnectionParams.readIntentFromStore()?.let { connectIntent ->
@@ -88,31 +70,14 @@ class WireguardWrapperService : GoBackend.VpnService() {
         return false
     }
 
-    private fun handleAlwaysOn(): Boolean {
-        return if (vpnStateMonitor.isDisabled) {
-            mainScope.launch {
-                connectionManager.onAlwaysOn(quickConnectIntent.get().invoke())
-            }
-            true
-        } else {
-            false
-        }
-    }
-
     override fun onDestroy() {
-        wireguardBackend.serviceDestroyed()
-        connectionManager.onVpnServiceDestroyed(connectionParamsUuid = null)
-        currentVpnServiceProvider.onVpnServiceDestroyed(WireguardBackend::class)
+        // The tunnel outlives the service, so the connection params stay for process restore.
+        proxyManager.onServiceDestroyed()
         super.onDestroy()
     }
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         ProtonLogger.logCustom(LogCategory.APP, "WirguardWrapperService: onTrimMemory level $level")
-    }
-
-    fun close() {
-        stopForeground(false)
-        stopSelf()
     }
 }

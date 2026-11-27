@@ -20,6 +20,7 @@ package com.protonvpn.android.di
 
 import android.content.Context
 import com.protonvpn.android.vpn.VpnDns
+import com.protonvpn.android.vpn.proxy.TunnelSocketFactory
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -185,9 +186,10 @@ public class CoreBaseNetworkModule {
     @Provides
     @Singleton
     @SharedOkHttpClient
-    internal fun provideOkHttpClient(vpnDns: VpnDns): OkHttpClient =
+    internal fun provideOkHttpClient(vpnDns: VpnDns, socketFactory: TunnelSocketFactory): OkHttpClient =
         OkHttpClient().newBuilder()
             .dns(vpnDns)
+            .socketFactory(socketFactory)
             .build()
 
     @Provides

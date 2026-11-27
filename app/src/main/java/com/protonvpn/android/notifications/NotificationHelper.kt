@@ -58,6 +58,7 @@ import com.protonvpn.android.vpn.VpnState.Reconnecting
 import com.protonvpn.android.vpn.VpnState.ScanningPorts
 import com.protonvpn.android.vpn.VpnState.WaitingForNetwork
 import com.protonvpn.android.vpn.VpnStateMonitor
+import com.protonvpn.android.vpn.proxy.LocalProxyState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
@@ -77,6 +78,7 @@ class NotificationHelper @Inject constructor(
     private val isTv: IsTvCheck,
     private val createLaunchIntent: CreateLaunchIntent,
     private val notificationChannels: dagger.Lazy<NotificationChannels>,
+    private val localProxyState: LocalProxyState,
 ) {
 
     init {
@@ -85,6 +87,10 @@ class NotificationHelper @Inject constructor(
         }.launchIn(scope)
 
         trafficMonitor.trafficStatus.onEach {
+            updateNotification()
+        }.launchIn(scope)
+
+        localProxyState.serversRunning.onEach {
             updateNotification()
         }.launchIn(scope)
     }
@@ -248,6 +254,20 @@ class NotificationHelper @Inject constructor(
                 )
                 builder.addAction(disconnectAction)
             }
+            Disabled -> {
+                // Same as the main screen's connect button, as the proxy keeps this notification while not connected.
+                val connectIntent =
+                    NotificationActionReceiver.createIntent(context, NotificationActionReceiver.CONNECT_ACTION)
+                val connectPendingIntent = PendingIntent.getBroadcast(
+                    context, Constants.NOTIFICATION_ID, connectIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                val connectAction = NotificationCompat.Action(
+                    CoreR.drawable.ic_proton_bolt,
+                    context.getString(R.string.connect),
+                    connectPendingIntent
+                )
+                builder.addAction(connectAction)
+            }
             else -> { /* Nothing */ }
         }
 
@@ -273,10 +293,12 @@ class NotificationHelper @Inject constructor(
             // service is still running, notification will stay after cancel() - let's at least show
             // correct "not connected" notification. However on Android 10+ this somehow can cause
             // notification cancel to have no effect.
-            if (areAppNotificationsAllowed() && (Build.VERSION.SDK_INT < 29 || vpnStatus.state != Disabled)) {
+            // While the proxy service is running the notification stays, showing that the VPN is not connected.
+            val isNeeded = vpnStatus.state != Disabled || localProxyState.serversRunning.value
+            if (areAppNotificationsAllowed() && (Build.VERSION.SDK_INT < 29 || isNeeded)) {
                 notifyIfAllowed(Constants.NOTIFICATION_ID, buildStatusNotification(vpnStatus, trafficUpdate))
             }
-            if (vpnStatus.state == Disabled) {
+            if (!isNeeded) {
                 cancel(Constants.NOTIFICATION_ID)
             }
         }

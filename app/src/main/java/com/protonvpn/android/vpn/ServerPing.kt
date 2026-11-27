@@ -22,8 +22,6 @@ package com.protonvpn.android.vpn
 import android.util.Base64
 import com.protonvpn.android.di.WallClock
 import com.protonvpn.android.logging.ConnConnectScanFailed
-import com.protonvpn.android.logging.LogCategory
-import com.protonvpn.android.logging.LogLevel
 import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.utils.NetUtils
 import dagger.Reusable
@@ -50,7 +48,6 @@ private const val PING_KEY = "lci6UYRryo5rcQVpxfJ0fCs6UBY5eGyV" // gitleaks:allo
 @Reusable
 class ServerPing @Inject constructor(
     @WallClock private val wallClock: () -> Long,
-    private val currentVpnServiceProvider: CurrentVpnServiceProvider,
     private val dispatcherProvider: DispatcherProvider
 ) {
     fun buildUdpPingData(serverKeyBase64: String?): ByteArray {
@@ -114,7 +111,6 @@ class ServerPing @Inject constructor(
                 socket.close()
             }
             socket.soTimeout = timeout
-            protectSocket(socket)
             socket.connect(socketAddress, timeout)
             return if (pingData.isEmpty()) {
                 socket.isConnected
@@ -140,45 +136,12 @@ class ServerPing @Inject constructor(
             }
             val packet = DatagramPacket(pingData, pingData.size, socketAddress)
             socket.soTimeout = timeout
-            protectSocket(socket)
             socket.send(packet)
             val responsePacket = DatagramPacket(ByteArray(3), 3)
             socket.receive(responsePacket)
             val expectedResponse = byteArrayOf(0xfe.toByte(), 0x01, 0x01)
             return responsePacket.data.contentEquals(expectedResponse)
         }
-    }
-
-    private fun protectSocket(socket: Socket) {
-        if (!socket.isBound) {
-            // nosemgrep: gitlab.find_sec_bugs_kotlin.URLCONNECTION_SSRF_FD-1
-            socket.bind(InetSocketAddress(0))
-        }
-        val success = try {
-            currentVpnServiceProvider.getCurrentVpnService()?.protect(socket) ?: false
-        } catch (e: NullPointerException) {
-            // NPE is thrown if the socket is closed. A socket can be closed e.g. by invokeOnCancellation in pingTcp.
-            false
-        }
-        if (!success) logFailedProtect()
-    }
-
-    private fun protectSocket(socket: DatagramSocket) {
-        if (!socket.isBound) {
-            // nosemgrep: gitlab.find_sec_bugs_kotlin.URLCONNECTION_SSRF_FD-1
-            socket.bind(InetSocketAddress(0))
-        }
-        val success = try {
-            currentVpnServiceProvider.getCurrentVpnService()?.protect(socket) ?: false
-        } catch (e: NullPointerException) {
-            // NPE is thrown if the socket is closed. A socket can be closed e.g. by invokeOnCancellation in pingUdp.
-            false
-        }
-        if (!success) logFailedProtect()
-    }
-
-    private fun logFailedProtect() {
-        ProtonLogger.logCustom(LogLevel.WARN, LogCategory.CONN_SERVER_SWITCH, "ping socket not protected")
     }
 
     suspend fun pingTcpByHostname(hostname: String, port: Int): Boolean = withContext(dispatcherProvider.Io) {

@@ -93,6 +93,7 @@ import com.protonvpn.android.redesign.base.ui.ProtonBasicAlert
 import com.protonvpn.android.redesign.base.ui.ProtonSnackbar
 import com.protonvpn.android.redesign.base.ui.ProtonSnackbarType
 import com.protonvpn.android.redesign.base.ui.showSnackbar
+import com.protonvpn.android.redesign.settings.ui.CustomDnsWhenDisconnectedToggle
 import com.protonvpn.android.redesign.settings.ui.DnsConflictBanner
 import com.protonvpn.android.redesign.settings.ui.FeatureSubSettingScaffold
 import com.protonvpn.android.redesign.settings.ui.SettingsViewModel.SettingViewState
@@ -127,6 +128,7 @@ fun DnsSettingsScreen(
     viewState: CustomDnsViewState,
     events: Flow<DnsSettingViewModelHelper.Event>,
     actions: CustomDnsActions,
+    isGlobalSetting: Boolean = false, // False for a profile's override, which hides global-only rows.
 ) {
     val context = LocalContext.current
 
@@ -204,6 +206,7 @@ fun DnsSettingsScreen(
                 onOpenPrivateDnsSettings = { context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) },
                 snackbarHostState = snackbarHostState,
                 viewState = viewState,
+                isGlobalSetting = isGlobalSetting,
             )
         }
     }
@@ -256,6 +259,7 @@ fun CustomDnsScreen(
     onOpenPrivateDnsSettings: () -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     viewState: CustomDnsViewState.DnsListState,
+    isGlobalSetting: Boolean = false,
 ) {
     val listState = rememberLazyListState()
     val clipboardManager = LocalClipboardManager.current
@@ -318,6 +322,7 @@ fun CustomDnsScreen(
                         onLearnMore = onLearnMore,
                         largeScreenPaddingModifier = largeScreenModifier,
                         onItemRemoved = onItemRemoved,
+                        isGlobalSetting = isGlobalSetting,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -419,6 +424,7 @@ private fun CustomDnsContent(
     onDnsChange: (List<String>) -> Unit,
     onCopyToClipboard: (String) -> Unit,
     largeScreenPaddingModifier: Modifier,
+    isGlobalSetting: Boolean,
     modifier: Modifier = Modifier
 ) {
     val dnsList = remember(currentDnsList) { currentDnsList.toMutableStateList() }
@@ -523,6 +529,13 @@ private fun CustomDnsContent(
                         .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
                         .animateItem()
                 )
+            }
+            if (isGlobalSetting && settingViewState.value) {
+                item(key = "customDnsWhenDisconnected") {
+                    CustomDnsWhenDisconnectedToggle(
+                        largeScreenPaddingModifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).animateItem()
+                    )
+                }
             }
         }
     }

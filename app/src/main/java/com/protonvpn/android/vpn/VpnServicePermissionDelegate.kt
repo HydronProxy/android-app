@@ -19,11 +19,8 @@
 
 package com.protonvpn.android.vpn
 
-import android.content.Context
 import android.content.Intent
-import android.net.VpnService
 import dagger.Reusable
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 fun interface VpnPermissionDelegate {
@@ -37,13 +34,13 @@ fun interface VpnPermissionDelegate {
 
 @Reusable
 class VpnServicePermissionDelegate @Inject constructor(
-    @ApplicationContext private val appContext: Context,
     private val lastKnownVpnPermission: LastKnownVpnPermission,
 ) : VpnPermissionDelegate {
-    override fun prepareVpnPermission(): Intent? =
-        VpnService.prepare(appContext).also { intent ->
-            lastKnownVpnPermission.update(hasPermission = intent == null)
-        }
+    // The proxy has no VpnService, so the VPN permission is never needed.
+    override fun prepareVpnPermission(): Intent? {
+        lastKnownVpnPermission.update(hasPermission = true)
+        return null
+    }
 
     // No need for onPermissionDenied: prepareVpnPermission() has already stored the permission as missing.
     override fun onPermissionGranted() {

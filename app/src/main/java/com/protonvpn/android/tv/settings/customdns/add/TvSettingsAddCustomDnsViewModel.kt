@@ -25,7 +25,7 @@ import com.protonvpn.android.redesign.settings.ui.customdns.AddDnsError
 import com.protonvpn.android.redesign.vpn.usecases.SettingsForConnection
 import com.protonvpn.android.settings.data.CurrentUserLocalSettingsManager
 import com.protonvpn.android.tv.IsAmazonFireTV
-import com.protonvpn.android.utils.isValidIp
+import com.protonvpn.android.utils.isValidDnsIp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
@@ -118,7 +118,7 @@ class TvSettingsAddCustomDnsViewModel @Inject constructor(
 
     private suspend fun getCustomDnsValidationError(customDns: String): AddDnsError? = when {
         customDns.isEmpty() -> AddDnsError.EmptyInput
-        !customDns.isValidIp() -> AddDnsError.InvalidInput
+        !customDns.isValidDnsIp() -> AddDnsError.InvalidInput
         userSettingsManager.rawCurrentUserSettingsFlow
             .first()
             .customDns

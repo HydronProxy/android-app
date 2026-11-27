@@ -154,13 +154,10 @@ class TrafficMonitor @Inject constructor(
                     // It can also happen in some integration tests with test clock.
                     if (elapsedSeconds > 0.0f) {
 
-                        // Speeds need to be divided by two due to TrafficStats calculating both phone and VPN
-                        // interfaces which leads to doubled data. NetworkStatsManager may have solved this
-                        // problem but is only available from marshmallow.
                         val totalDownload = TrafficStats.getTotalRxBytes()
                         val totalUpload = TrafficStats.getTotalTxBytes()
-                        val downloaded = (totalDownload - lastTotalDownload).coerceAtLeast(0) / 2
-                        val uploaded = (totalUpload - lastTotalUpload).coerceAtLeast(0) / 2
+                        val downloaded = (totalDownload - lastTotalDownload).coerceAtLeast(0)
+                        val uploaded = (totalUpload - lastTotalUpload).coerceAtLeast(0)
                         val downloadSpeed = (downloaded / elapsedSeconds).roundToLong()
                         val uploadSpeed = (uploaded / elapsedSeconds).roundToLong()
 

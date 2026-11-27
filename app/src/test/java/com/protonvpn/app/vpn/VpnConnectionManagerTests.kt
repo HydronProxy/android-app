@@ -59,6 +59,7 @@ import com.protonvpn.android.vpn.VpnState
 import com.protonvpn.android.vpn.VpnStateMonitor
 import com.protonvpn.android.vpn.VpnStatusProviderUI
 import com.protonvpn.android.vpn.VpnUiDelegate
+import com.protonvpn.android.vpn.proxy.ProxyEngine
 import com.protonvpn.mocks.FakeGetProfileById
 import com.protonvpn.mocks.FakeSettingsFeatureFlagsFlow
 import com.protonvpn.mocks.FakeVpnUiDelegate
@@ -132,6 +133,8 @@ class VpnConnectionManagerTests {
     private lateinit var appConfig: AppConfig
     @RelaxedMockK
     private lateinit var mockVpnConnectionTelemetry: VpnConnectionTelemetry
+    @RelaxedMockK
+    private lateinit var mockProxyEngine: ProxyEngine
 
     @RelaxedMockK
     private lateinit var mockExcludedLocationsDao: ExcludedLocationsDao
@@ -235,7 +238,7 @@ class VpnConnectionManagerTests {
             vpnStateMonitor = vpnStateMonitor,
             vpnBackgroundUiDelegate = mockVpnBackgroundUiDelegate,
             serverManager = serverManager2,
-            currentVpnServiceProvider = mockk(relaxed = true),
+            proxyEngine = mockProxyEngine,
             currentUser = mockCurrentUser,
             scope = testScope.backgroundScope,
             now = clock,
@@ -264,6 +267,24 @@ class VpnConnectionManagerTests {
         verify(exactly = 1) { mockWakeLock.acquire(any()) }
         verify(exactly = 1) { mockWakeLock.release() }
     }
+
+    @Test
+    fun `when switching servers then proxy blocks traffic from before disconnecting until after connecting`() =
+        testScope.runTest {
+            coEvery { mockBackendProvider.prepareConnection(any(), any(), any()) } answers {
+                PrepareResult(mockBackend, connectionParams)
+            }
+            vpnConnectionManager.connect(fakeVpnUiDelegate, ConnectIntent.Default, trigger)
+            verify(exactly = 0) { mockProxyEngine.setSwitchingConnection(any()) }
+
+            vpnConnectionManager.connect(fakeVpnUiDelegate, ConnectIntent.Default, trigger)
+            coVerifyOrder {
+                mockProxyEngine.setSwitchingConnection(true)
+                mockBackend.disconnect()
+                mockBackend.connect(connectionParams)
+                mockProxyEngine.setSwitchingConnection(false)
+            }
+        }
 
     @Test
     fun `when connection is aborted wake lock is released`() = testScope.runTest {

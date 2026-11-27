@@ -53,7 +53,6 @@ fun SplitTunnelingSubSetting(
     onLearnMore: () -> Unit,
     onSplitTunnelToggle: (Boolean) -> Unit,
     onSplitTunnelModeSelected: (SplitTunnelingMode) -> Unit,
-    onAppsClick: (SplitTunnelingMode) -> Unit,
     onIpsClick: (SplitTunnelingMode) -> Unit,
 ) {
     var changeModeDialogShown by rememberSaveable { mutableStateOf(false) }
@@ -72,9 +71,6 @@ fun SplitTunnelingSubSetting(
         val modeLabel =
             if (modeStandard) R.string.settings_split_tunneling_mode_standard
             else R.string.settings_split_tunneling_mode_inverse
-        val appsLabel =
-            if (modeStandard) R.string.settings_split_tunneling_excluded_apps
-            else R.string.settings_split_tunneling_included_apps
         val ipsLabel =
             if (modeStandard) R.string.settings_split_tunneling_excluded_ips
             else R.string.settings_split_tunneling_included_ips
@@ -98,16 +94,6 @@ fun SplitTunnelingSubSetting(
                             Text(text = stringResource(modeLabel), style = ProtonTheme.typography.defaultWeak)
                         },
                         onClick = { changeModeDialogShown = true },
-                        modifier = Modifier.largeScreenContentPadding().animateItem()
-                    )
-                }
-                item {
-                    SettingRowWithIcon(
-                        icon = CoreR.drawable.ic_proton_mobile,
-                        title = stringResource(id = appsLabel),
-                        settingValue =
-                            SettingValue.SettingText(formatSplitTunnelingItems(splitTunneling.currentModeAppNames)),
-                        onClick = { onAppsClick(splitTunnelingMode) },
                         modifier = Modifier.largeScreenContentPadding().animateItem()
                     )
                 }

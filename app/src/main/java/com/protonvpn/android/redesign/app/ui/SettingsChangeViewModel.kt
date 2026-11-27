@@ -28,6 +28,7 @@ import com.protonvpn.android.redesign.settings.ui.SettingsReconnectHandler
 import com.protonvpn.android.redesign.settings.ui.excludedlocations.ExcludedLocationsViewModel.ExcludedLocationUiItem
 import com.protonvpn.android.redesign.settings.ui.excludedlocations.toExcludedLocation
 import com.protonvpn.android.settings.data.CurrentUserLocalSettingsManager
+import com.protonvpn.android.settings.data.KillSwitchMode
 import com.protonvpn.android.settings.data.SplitTunnelingMode
 import com.protonvpn.android.theme.ThemeType
 import com.protonvpn.android.userstorage.DontShowAgainStore
@@ -120,6 +121,18 @@ class SettingsChangeViewModel @Inject constructor(
         viewModelScope.launch {
             userSettingsManager.setLanAllowDirectConnectionsEnabled(isEnabled = isEnabled)
             reconnectionCheck(delegate, DontShowAgainStore.Type.LanConnectionsChangeWhenConnected)
+        }
+    }
+
+    fun setKillSwitchEnabled(isEnabled: Boolean) {
+        viewModelScope.launch {
+            userSettingsManager.updateProxy { it.copy(isKillSwitchEnabled = isEnabled) }
+        }
+    }
+
+    fun setKillSwitchMode(mode: KillSwitchMode) {
+        viewModelScope.launch {
+            userSettingsManager.updateProxy { it.copy(killSwitchMode = mode) }
         }
     }
 

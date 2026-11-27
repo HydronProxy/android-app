@@ -108,7 +108,8 @@ data class LocalUserSettings(
     val tvAutoConnectOnBoot: Boolean = false,
     val vpnAccelerator: Boolean = true,
     val ipV6Enabled: Boolean = true,
-    val customDns: CustomDnsSettings = CustomDnsSettings(false)
+    val customDns: CustomDnsSettings = CustomDnsSettings(false),
+    val proxy: ProxySettings = ProxySettings(),
     // Whenever adding a new setting add it also in toLogList below.
 ) {
 
@@ -148,6 +149,8 @@ fun LocalUserSettings.toLogList(): List<String> {
         "Custom DNS enabled: ${customDns.toggleEnabled.toLog()}",
         "Custom DNS list: ${customDns.rawDnsList.itemCountToLog()}",
         "UI theme: $theme",
+        "Proxy: SOCKS5 port ${proxy.port}, DNS port ${proxy.dnsPort}, auth: ${proxy.isAuthEnabled.toLog()}",
+        "Kill switch: ${proxy.killSwitch}",
         "TV auto connect on boot: ${tvAutoConnectOnBoot.toLog()}"
     )
     return regularSettings

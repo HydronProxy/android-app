@@ -177,7 +177,7 @@ class GuestHoleVpnConnectionManagerTests {
             serverManager = serverManager2,
             scope = bgScope,
             now = clock,
-            currentVpnServiceProvider = mockk(relaxed = true),
+            proxyEngine = mockk(relaxed = true),
             currentUser = currentUser,
             getSmartProtocols = getSmartProtocols,
             powerManager = { mockPowerManager },

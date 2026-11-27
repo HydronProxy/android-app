@@ -72,12 +72,10 @@ import com.protonvpn.android.settings.data.SplitTunnelingMode
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.UpgradeTrigger
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogLauncherVM
-import com.protonvpn.android.ui.settings.SettingsSplitTunnelAppsActivity
 import com.protonvpn.android.ui.settings.SettingsSplitTunnelIpsActivity
 import com.protonvpn.android.utils.Constants
 import com.protonvpn.android.utils.DebugUtils
 import com.protonvpn.android.utils.openUrl
-import com.protonvpn.android.utils.openVpnSettings
 import com.protonvpn.android.vpn.ui.LocalVpnUiDelegate
 import com.protonvpn.android.widget.ui.WidgetAddScreen
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -109,8 +107,6 @@ fun SubSettingsRoute(
     }
     val splitTunnelIpLauncher = rememberLauncherForActivityResult(
         SettingsSplitTunnelIpsActivity.createContract(), onSplitTunnelUpdated)
-    val splitTunnelAppsLauncher = rememberLauncherForActivityResult(
-        SettingsSplitTunnelAppsActivity.createContract(), onSplitTunnelUpdated)
 
     val infoSheetState = rememberInfoSheetState()
     Box(
@@ -249,6 +245,7 @@ fun SubSettingsRoute(
                             closeAddDnsScreen = dataSource::closeAddDnsScreen,
                             showReconnectDialog = { settingsChangeViewModel.showDnsReconnectionDialog(vpnUiDelegate) },
                         ),
+                        isGlobalSetting = true,
                     )
                 }
             }
@@ -300,11 +297,20 @@ fun SubSettingsRoute(
             }
 
             SubSettingsScreen.Type.KillSwitch -> {
-                KillSwitchInfo(
-                    onOpenVpnSettings = { context.openVpnSettings() },
-                    onLearnMore = { context.openUrl(Constants.KILL_SWITCH_INFO_URL) },
-                    onClose = onClose,
-                )
+                val killSwitch = viewModel.killSwitch.collectAsStateWithLifecycle(initialValue = null).value
+                if (killSwitch != null) {
+                    KillSwitchSetting(
+                        onClose = onClose,
+                        killSwitch = killSwitch,
+                        onLearnMore = { context.openUrl(Constants.KILL_SWITCH_INFO_URL) },
+                        onToggle = settingsChangeViewModel::setKillSwitchEnabled,
+                        onModeSelected = settingsChangeViewModel::setKillSwitchMode,
+                    )
+                }
+            }
+
+            SubSettingsScreen.Type.Proxy -> {
+                ProxySettingsScreen(onClose = onClose)
             }
 
             SubSettingsScreen.Type.Protocol -> {
@@ -336,7 +342,6 @@ fun SubSettingsRoute(
                             settingsChangeViewModel.setSplitTunnelingEnabled(isEnabled, vpnUiDelegate)
                         },
                         onSplitTunnelModeSelected = onModeSet,
-                        onAppsClick = { mode -> splitTunnelAppsLauncher.launch(mode) },
                         onIpsClick = { mode -> splitTunnelIpLauncher.launch(mode) }
                     )
                 }

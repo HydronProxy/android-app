@@ -60,11 +60,15 @@ import com.protonvpn.android.vpn.VpnBackendProvider
 import com.protonvpn.android.vpn.VpnPermissionDelegate
 import com.protonvpn.android.vpn.VpnServicePermissionDelegate
 import com.protonvpn.android.vpn.VpnStatusProviderUI
+import com.protonvpn.android.vpn.proxy.ProxyEngine
+import com.protonvpn.android.vpn.proxy.ProxyServiceLauncher
 import com.protonvpn.android.vpn.wireguard.WireguardBackend
 import com.protonvpn.mocks.FakeWorkManager
 import com.protonvpn.mocks.MockUserRepository
 import com.protonvpn.mocks.MockVpnBackend
 import com.protonvpn.mocks.NoopPeriodicUpdateWorkerScheduler
+import com.protonvpn.mocks.NoopProxyEngine
+import com.protonvpn.mocks.NoopProxyServiceLauncher
 import com.protonvpn.mocks.TestProtonApiRetroFitWrapper
 import com.protonvpn.mocks.TestTelemetryReporter
 import com.protonvpn.test.shared.InMemoryDataStoreFactory
@@ -280,6 +284,12 @@ class SharedTestAppModule {
         replaces = [AppModuleProd.Bindings::class, CoreAndroidModule::class]
     )
     interface Bindings {
+
+        @Binds
+        fun bindProxyEngine(impl: NoopProxyEngine): ProxyEngine
+
+        @Binds
+        fun bindProxyServiceLauncher(impl: NoopProxyServiceLauncher): ProxyServiceLauncher
 
         @Binds
         fun bindGlobalSettingsUpdateScheduler(scheduler: NoopGlobalSettingsUpdateScheduler): GlobalSettingUpdateScheduler

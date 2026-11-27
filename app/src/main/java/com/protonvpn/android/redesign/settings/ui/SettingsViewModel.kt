@@ -29,7 +29,6 @@ import com.protonvpn.android.R
 import com.protonvpn.android.appconfig.AppFeaturesPrefs
 import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.auth.usecase.uiName
-import com.protonvpn.android.components.InstalledAppsProvider
 import com.protonvpn.android.excludedlocations.usecases.ObserveExcludedLocations
 import com.protonvpn.android.managed.ManagedConfig
 import com.protonvpn.android.netshield.NetShieldAvailability
@@ -45,6 +44,7 @@ import com.protonvpn.android.redesign.vpn.ui.ConnectIntentPrimaryLabel
 import com.protonvpn.android.redesign.vpn.ui.GetConnectIntentViewState
 import com.protonvpn.android.redesign.vpn.usecases.SettingsForConnection
 import com.protonvpn.android.servers.ServerManager2
+import com.protonvpn.android.settings.data.KillSwitchMode
 import com.protonvpn.android.settings.data.SplitTunnelingMode
 import com.protonvpn.android.theme.ThemeType
 import com.protonvpn.android.theme.label
@@ -62,6 +62,8 @@ import com.protonvpn.android.vpn.DnsOverride
 import com.protonvpn.android.vpn.IsPrivateDnsActiveFlow
 import com.protonvpn.android.vpn.ProtocolSelection
 import com.protonvpn.android.vpn.getDnsOverride
+import com.protonvpn.android.vpn.proxy.LocalProxyState
+import com.protonvpn.android.vpn.proxy.ProxyServerErrors
 import com.protonvpn.android.vpn.usecases.IsProTunV1FeatureFlagEnabled
 import com.protonvpn.android.widget.WidgetManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -104,7 +106,6 @@ class SettingsViewModel @Inject constructor(
     observeExcludedLocations: ObserveExcludedLocations,
     private val uiStateStorage: UiStateStorage,
     private val recentsManager: RecentsManager,
-    private val installedAppsProvider: InstalledAppsProvider,
     private val getConnectIntentViewState: GetConnectIntentViewState,
     private val appIconManager: AppIconManager,
     private val managedConfig: ManagedConfig,
@@ -117,6 +118,7 @@ class SettingsViewModel @Inject constructor(
     appUpdateBannerStateFlow: AppUpdateBannerStateFlow,
     isProTunV1FeatureFlagEnabled: IsProTunV1FeatureFlagEnabled,
     private val translator: Translator,
+    localProxyState: LocalProxyState,
 ) : ViewModel() {
 
     sealed class SettingViewState<T>(
@@ -172,7 +174,6 @@ class SettingsViewModel @Inject constructor(
         class SplitTunneling(
             isEnabled: Boolean,
             val mode: SplitTunnelingMode,
-            val currentModeAppNames: List<CharSequence>,
             val currentModeIps: List<String>,
             isFreeUser: Boolean,
             override val iconRes: Int = if (isEnabled) R.drawable.feature_splittunneling_on else R.drawable.feature_splittunneling_off
@@ -183,6 +184,31 @@ class SettingsViewModel @Inject constructor(
             settingValueView = SettingValue.SettingStringRes(if (isEnabled) R.string.split_tunneling_state_on else R.string.split_tunneling_state_off),
             descriptionRes = R.string.settings_split_tunneling_description,
             annotationRes = R.string.learn_more
+        )
+
+        class KillSwitch(
+            isEnabled: Boolean,
+            val mode: KillSwitchMode,
+        ) : SettingViewState<Boolean>(
+            value = isEnabled,
+            isRestricted = false,
+            titleRes = R.string.settings_kill_switch_title,
+            settingValueView = SettingValue.SettingStringRes(
+                if (isEnabled) mode.titleRes else R.string.netshield_state_off
+            ),
+            descriptionRes = R.string.settings_kill_switch_description,
+            annotationRes = R.string.learn_more,
+        )
+
+        class Proxy(
+            hasServerError: Boolean,
+        ) : SettingViewState<Boolean>(
+            value = hasServerError,
+            isRestricted = false,
+            titleRes = R.string.settings_proxy_title,
+            settingValueView =
+                if (hasServerError) SettingValue.SettingStringRes(R.string.settings_proxy_state_port_error) else null,
+            descriptionRes = null,
         )
 
         class VpnAccelerator(
@@ -357,6 +383,8 @@ class SettingsViewModel @Inject constructor(
         val profileOverrideInfo: ProfileOverrideInfo? = null,
         val netShield: SettingViewState.NetShield?,
         val splitTunneling: SettingViewState.SplitTunneling,
+        val killSwitch: SettingViewState.KillSwitch,
+        val proxy: SettingViewState.Proxy,
         val vpnAccelerator: SettingViewState.VpnAccelerator,
         val defaultConnection: SettingViewState.DefaultConnectionSettingState? = null,
         val protocol: SettingViewState.Protocol,
@@ -456,7 +484,8 @@ class SettingsViewModel @Inject constructor(
             acknowledgingAppUpdateBannerStateFlow,
             excludedLocationPreferencesFlow,
             isProTunV1FeatureFlagEnabled.observe(),
-        ) { defaultConnection, connectionSettings, featurePreferences, isPrivateDnsActive, appUpdateBannerState, excludedLocationPreferences, isProTunV1Enabled ->
+            localProxyState.errors,
+        ) { defaultConnection, connectionSettings, featurePreferences, isPrivateDnsActive, appUpdateBannerState, excludedLocationPreferences, isProTunV1Enabled, proxyServerErrors ->
             val isFree = user.vpnUser.isFreeUser
             val isCredentialLess = user.user.isCredentialLess()
             val settings = connectionSettings.connectionSettings
@@ -480,9 +509,6 @@ class SettingsViewModel @Inject constructor(
                     )
                 }
 
-            val currentModeAppNames =
-                installedAppsProvider.getNamesOfInstalledApps(settings.splitTunneling.currentModeApps())
-
             val defaultConnectionSetting = if (isFree) {
                 null
             } else {
@@ -505,10 +531,14 @@ class SettingsViewModel @Inject constructor(
                 splitTunneling = SettingViewState.SplitTunneling(
                     isEnabled = settings.splitTunneling.isEnabled,
                     mode = settings.splitTunneling.mode,
-                    currentModeAppNames = currentModeAppNames,
                     currentModeIps = settings.splitTunneling.currentModeIps(),
                     isFreeUser = isFree,
                 ),
+                killSwitch = SettingViewState.KillSwitch(
+                    isEnabled = settings.proxy.isKillSwitchEnabled,
+                    mode = settings.proxy.killSwitchMode,
+                ),
+                proxy = SettingViewState.Proxy(hasServerError = proxyServerErrors != ProxyServerErrors()),
                 protocol = SettingViewState.Protocol(
                     settings.protocol,
                     profileOverrideInfo?.primaryLabel,
@@ -570,6 +600,7 @@ class SettingsViewModel @Inject constructor(
     val protocol = viewState.map { it.protocol }.distinctUntilChanged()
     val customDns = viewState.map { it.customDns }.distinctUntilChanged()
     val splitTunneling = viewState.map { it.splitTunneling }.distinctUntilChanged()
+    val killSwitch = viewState.map { it.killSwitch }.distinctUntilChanged()
     val theme = viewState.map { it.theme.value }.distinctUntilChanged()
     val connectionPreferences = viewState.map { it.connectionPreferences }.distinctUntilChanged()
 

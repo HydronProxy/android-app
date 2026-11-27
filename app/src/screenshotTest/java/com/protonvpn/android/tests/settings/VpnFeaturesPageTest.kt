@@ -25,12 +25,13 @@ import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
 import com.protonvpn.android.annotations.ProtonVpnTestPreview
 import com.protonvpn.android.base.ui.ProtonVpnPreview
-import com.protonvpn.android.redesign.settings.ui.KillSwitchInfo
+import com.protonvpn.android.redesign.settings.ui.KillSwitchSetting
 import com.protonvpn.android.redesign.settings.ui.LanSetting
 import com.protonvpn.android.redesign.settings.ui.NetShieldSetting
 import com.protonvpn.android.redesign.settings.ui.SettingsViewModel
 import com.protonvpn.android.redesign.settings.ui.SplitTunnelingSubSetting
 import com.protonvpn.android.redesign.settings.ui.ThemeSettings
+import com.protonvpn.android.settings.data.KillSwitchMode
 import com.protonvpn.android.settings.data.SplitTunnelingMode
 import com.protonvpn.android.theme.ThemeType
 import com.protonvpn.android.vpn.DnsOverride
@@ -167,12 +168,10 @@ fun SplitTunnelingPage() {
             onLearnMore = {},
             onSplitTunnelToggle = {},
             onIpsClick = {},
-            onAppsClick = {},
             onSplitTunnelModeSelected = {},
             splitTunneling = SettingsViewModel.SettingViewState.SplitTunneling(
                 isEnabled = true,
                 mode = SplitTunnelingMode.EXCLUDE_ONLY,
-                currentModeAppNames = listOf(),
                 currentModeIps = listOf(
                     "192.158.254.584",
                     "2001:db8:3333:4444:5555:6666:7777:8888",
@@ -190,10 +189,12 @@ fun SplitTunnelingPage() {
 @Composable
 fun KillSwitchPage() {
     ProtonVpnPreview {
-        KillSwitchInfo(
+        KillSwitchSetting(
             onClose = {},
+            killSwitch = SettingsViewModel.SettingViewState.KillSwitch(isEnabled = true, mode = KillSwitchMode.Standard),
             onLearnMore = {},
-            onOpenVpnSettings = {}
+            onToggle = {},
+            onModeSelected = {},
         )
     }
 }
