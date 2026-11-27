@@ -58,7 +58,7 @@ class PrepareAndPostBugReport @Inject constructor(
         val client = if (isTv()) "Android TV app" else "Android app"
         val builder: MultipartBody.Builder = MultipartBody.Builder().setType(MultipartBody.Companion.FORM)
             .addFormDataPart("Client", client)
-            .addFormDataPart("ClientVersion", BuildConfig.VERSION_NAME)
+            .addFormDataPart("ClientVersion", BuildConfig.UPSTREAM_VERSION_NAME)
             .addFormDataPart("Username", currentUser.user()?.name ?: "")
             .addFormDataPart("Email", email)
             .addFormDataPart("OS", "Android")

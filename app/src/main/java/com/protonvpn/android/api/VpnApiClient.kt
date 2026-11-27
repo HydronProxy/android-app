@@ -51,7 +51,7 @@ class VpnApiClient @Inject constructor(
 
     override val userAgent: String =
         String.format(Locale.US, "ProtonVPN/%s (Android %s; %s %s)",
-                BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.BRAND,
+                BuildConfig.UPSTREAM_VERSION_NAME, Build.VERSION.RELEASE, Build.BRAND,
                 Build.MODEL).replaceNonAscii()
 
     override val connectTimeoutSeconds get() = 5L
@@ -75,10 +75,10 @@ class VpnApiClient @Inject constructor(
     }
 
     private fun versionName(): String =
-        if (!BuildConfig.VERSION_NAME.endsWith(DEV_SUFFIX) && BuildConfig.DEBUG)
-            BuildConfig.VERSION_NAME + DEV_SUFFIX
+        if (!BuildConfig.UPSTREAM_VERSION_NAME.endsWith(DEV_SUFFIX) && BuildConfig.DEBUG)
+            BuildConfig.UPSTREAM_VERSION_NAME + DEV_SUFFIX
         else
-            BuildConfig.VERSION_NAME
+            BuildConfig.UPSTREAM_VERSION_NAME
 }
 
 private fun String.replaceNonAscii() =

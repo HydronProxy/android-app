@@ -157,9 +157,11 @@ android {
     defaultConfig {
         applicationId appId
         multiDexEnabled true
-        versionName helpers.fullVersionName
-        versionCode helpers.getVersionCode()
+        versionName helpers.releaseVersionName
+        versionCode helpers.releaseVersionCode
         archivesBaseName = helpers.archivesBaseName
+        buildConfigField "String", "UPSTREAM_VERSION_NAME", "\"${StringEscapeUtils.escapeJava(helpers.fullVersionName)}\""
+        buildConfigField "int", "UPSTREAM_VERSION_CODE", "${helpers.getVersionCode()}"
         testInstrumentationRunner "com.protonvpn.TestsRunner"
         testInstrumentationRunnerArguments clearPackageData: 'true' // Clear app data between tests.
         testInstrumentationRunnerArguments useTestStorageService: 'true'
@@ -564,8 +566,20 @@ class Helpers {
         return file.text
     }
 
+    private final String buildDate = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+            .format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE)
+
+    String getReleaseVersionName() {
+        return buildDate
+    }
+
+    // The two extra digits keep the version code above upstream's 6MMmmDDRR codes.
+    int getReleaseVersionCode() {
+        return buildDate.toInteger() * 100
+    }
+
     String getArchivesBaseName() {
-        return "HydronProxy-" + fullVersionName + "(" + getVersionCode() + ")"
+        return "HydronProxy-" + releaseVersionName + "(" + releaseVersionCode + ")"
     }
 
     // We receive comma-separated string lists either with or without '"', support both notations

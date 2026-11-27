@@ -61,7 +61,7 @@ class UpdateMigration @Inject constructor(
     private val lastKnownVpnPermission: dagger.Lazy<LastKnownVpnPermission>,
 ) {
     private val oldVersionCode = Storage.getInt(KEY_VERSION_CODE)
-    private val newVersionCode = BuildConfig.VERSION_CODE
+    private val newVersionCode = BuildConfig.UPSTREAM_VERSION_CODE
     private val isNewInstall = oldVersionCode == 0
 
     val isUpdatedVersion get() = !isNewInstall && oldVersionCode != newVersionCode
