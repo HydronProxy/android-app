@@ -209,7 +209,7 @@
     <string name="settingsAllowAlternativeRoutingTitle">Rută alternativă</string>
     <string name="settingsAllowAlternativeRoutingDescription"><![CDATA[În cazul în care Proton este blocat, se permite aplicației să încerce căi alternative pentru a se conecta la serverele Proton. <a href="%1$s">Detalii</a>]]></string>
     <string name="troubleshootGovernmentBlockTitle">Blocare guvernamentală</string>
-    <string name="troubleshootGovernmentBlockDescription"><![CDATA[Țara unde vă aflați ar putea bloca accesul la Proton. Încercați să folosiți <a href=\'%1$s\'>Tor</a> pentru a accesa Proton.]]></string>
+    <string name="troubleshootGovernmentBlockDescription"><![CDATA[Țara dvs. ar putea bloca accesul la Proton. Încercați să folosiți <a href=\'%1$s\'>Tor</a> pentru a accesa Proton.]]></string>
     <string name="settingsKillSwitchEnableTitle">Cum se activează întrerupătorul de conexiune</string>
     <string name="settingsKillSwitchEnableStep1">1. Deschideți setările dispozitivului</string>
     <!-- %1$s here will be replaced by "gear" icon -->
@@ -255,6 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">Activat</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Dezactivat</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">Indisponibil</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">Activată</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Dezactivată</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">Activată</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Dezactivată</string>
     <string name="custom_dns_item_removed_snackbar">Articolul a fost șters.</string>
     <string name="netshield_free_description">Blocați reclame, instrumente de urmărire și malware pe pagini web și aplicații</string>
     <string name="netshield_what_data_means">Statisticile NetShield explicate</string>
@@ -318,13 +322,47 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">%1$s %% încărcare server</string>
+    <string name="tv_server_list_load">Încărcare server %1$s %%</string>
     <string name="tv_recently_used_servers">Servere utilizate recent</string>
     <string name="tv_available_servers">Servere disponibile</string>
     <string name="tv_locked_servers">Servere blocate</string>
     <string name="tv_other_servers">Alte servere</string>
     <string name="tv_server_list">Listă servere</string>
     <string name="tv_server_list_action_unavailable">Indisponibil</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
+    <string name="tv_vpn_status_unprotected">Conexiune neprotejată</string>
+    <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
+    <string name="tv_vpn_status_connecting">Se conectează</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
+    <string name="tv_vpn_status_protected">Conexiune protejată</string>
+    <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
+    <string name="tv_vpn_status_action_connect_fastest">Conectare la cel mai rapid</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
+    <string name="tv_country_tile_connected">Conectat</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
+    <string name="tv_country_tile_connecting">Se conectează</string>
+    <!-- Status label below a country flag on the TV home screen when all servers in the country are under maintenance. -->
+    <string name="tv_country_tile_maintenance">Mentenanță</string>
+    <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
+    <plurals name="tv_country_tile_cities">
+        <item quantity="one">%1$d oraș</item>
+        <item quantity="few">%1$d orașe</item>
+        <item quantity="other">%1$d de orașe</item>
+    </plurals>
+    <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
+    <plurals name="tv_country_tile_states">
+        <item quantity="one">%1$d stat</item>
+        <item quantity="few">%1$d state</item>
+        <item quantity="other">%1$d de state</item>
+    </plurals>
+    <!-- Title above the grid of all country flags on the TV home screen. -->
+    <string name="tv_countries_grid_all_countries_title">Toate țările</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
+    <string name="tv_country_menu_fastest">Cel mai rapid</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
+    <string name="tv_country_menu_random">Aleatoriu</string>
+    <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
+    <string name="tv_country_menu_in_maintenance">În mentenanță</string>
     <string name="notification_subscription_expired_title">Abonamentul Proton VPN a expirat</string>
     <string name="notification_subscription_expired_content">A trebuit să vă retrogradăm planul, dar vă reconectăm la cel mai rapid server disponibil în noul plan.</string>
     <string name="notification_subscription_expired_no_reconnection_content">Abonamentul a fost retrogradat.</string>
@@ -333,9 +371,9 @@
     <string name="notification_max_sessions_title">Ați atins limita maximă de dispozitive folosite</string>
     <!-- The number of devices will always be greater than 1. -->
     <plurals name="notification_max_sessions_upsell_content">
-        <item quantity="one">Deconectați un alt dispozitiv pentru a-l conecta pe acesta sau treceți la planul Plus pentru a avea până la %1$d dispozitiv conectat.</item>
-        <item quantity="few">Deconectați un alt dispozitiv pentru a-l conecta pe acesta sau treceți la planul Plus pentru a avea până la %1$d dispozitive conectate simultan.</item>
-        <item quantity="other">Deconectați un alt dispozitiv pentru a-l conecta pe acesta sau treceți la planul Plus pentru a avea până la %1$d de dispozitive conectate simultan.</item>
+        <item quantity="one">Deconectați un alt dispozitiv pentru a-l conecta pe acesta sau treceți la Plus pentru a avea maxim %1$d dispozitiv conectat simultan.</item>
+        <item quantity="few">Deconectați un alt dispozitiv pentru a-l conecta pe acesta sau treceți la Plus pentru a avea maxim %1$d dispozitive conectat simultan.</item>
+        <item quantity="other">Deconectați un alt dispozitiv pentru a-l conecta pe acesta sau treceți la Plus pentru a avea maxim %1$d de dispozitive conectate simultan.</item>
     </plurals>
     <string name="notification_max_sessions_content">Deconectați un alt dispozitiv pentru a-l conecta pe acesta.</string>
     <string name="notification_cancel_to_free">Sunteți pe planul gratuit. Sunt disponibile serverele și funcțiile gratuite.</string>
@@ -429,7 +467,7 @@
     <string name="upsell_panel_general_benefit_block_ads">Blocați reclame și urmăritori</string>
     <string name="upsell_panel_general_benefit_countries">Țări disponibile</string>
     <!-- %1$s - number of countries rounded to full tens. Example: 120+, 130+, 140+ -->
-    <string name="upsell_panel_general_benefit_countries_rounded">peste %1$d</string>
+    <string name="upsell_panel_general_benefit_countries_rounded">%1$d+</string>
     <string name="upsell_panel_general_benefit_devices">Dispozitive protejate</string>
     <string name="upsell_panel_general_benefit_location">Alegeți orice loc</string>
     <string name="upsell_panel_general_benefit_server">Alegeți-vă serverul</string>
@@ -546,6 +584,16 @@
     <string name="upsell_tv_customization_title">Obțineți personalizări VPN avansate cu Plus</string>
     <string name="upsell_tv_customization_description"><![CDATA[Deblocați <b>Conexiunile în LAN</b>, <b>DNS-urile personale</b> și mai multe funcții VPN avansate.]]></string>
     <string name="upsell_tv_fallback_description">Accesați site-ul web Proton VPN pentru a vă modifica planul.</string>
+    <!-- Displayed below a QR code and above a URL represented by the QR code. -->
+    <string name="upsell_tv_non_iap_scan_code">Scanați codul sau vizitați:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">Servere de mare viteză pentru vizionare și jocuri</string>
+    <string name="upsell_tv_non_iap_netshield_title">Protejați TV-ul de programe malițioase</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Mai puține reclame pe site-urile web pe care le deschideți pe TV</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Accesați serverul media și dispozitivele de acasă</string>
+    <string name="upsell_tv_non_iap_customization_description">Permiteți conexiunile LAN și setați un DNS personalizat.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Planul v-a fost retrogradat la Proton Free și vă reconectam la cel mai rapid server gratuit.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Poate mai târziu</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">Veți putea accesa din nou opțiunile premium după ce acestea sunt plătite. Momentan, se reconectează la cel mai rapid server disponibil din planul gratuit.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -638,7 +686,7 @@
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_renewal_price_message_monthly">
-        <item quantity="one">Abonamentul se reînnoiește automat cu %1$s/lună.</item>
+        <item quantity="one">Abonamentul se autoreînnoiește cu %1$s/lună.</item>
         <item quantity="few">Abonamentul se reînnoiește automat cu %1$s la fiecare %2$d lună.</item>
         <item quantity="other">Abonamentul se reînnoiește automat cu %1$s la fiecare %2$d de luni.</item>
     </plurals>
@@ -646,7 +694,7 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_renewal_price_message_yearly">
-        <item quantity="one">Abonamentul se reînnoiește automat cu %1$s/an.</item>
+        <item quantity="one">Abonamentul se autoreînnoiește cu %1$s/an.</item>
         <item quantity="few">Abonamentul se reînnoiește automat cu %1$s la fiecare %2$d ani.</item>
         <item quantity="other">Abonamentul se reînnoiește automat cu %1$s la fiecare %2$d de ani.</item>
     </plurals>
@@ -831,7 +879,7 @@
     <!-- Content description for an icon button that clears text in an input field. -->
     <string name="clear_text_field_content_description">Golire</string>
     <string name="free_connections_info_message">Proton gratuit vă conectează automat la cel mai rapid server disponibil. Acesta va fi în mod normal cel mai apropiat server de locul de unde vă conectați.</string>
-    <string name="free_connections_info_server_locations">Țări cu servere gratuite (%1$d)</string>
+    <string name="free_connections_info_server_locations">Locuri servere gratuite (%1$d)</string>
     <string name="free_connections_info_banner_text">Accesați toate țările cu VPN Plus</string>
     <string name="free_connection_info_title">Conexiuni gratuite</string>
     <string name="search_upsell_banner_title">Vizionați transmisii în flux de oriunde</string>
@@ -866,7 +914,7 @@
     <string name="settings_widget_selection_title">Încercați widget-ul Proton VPN</string>
     <string name="settings_widget_selection_description">Vedeți starea conexiunii și accesați conexiunile VPN preferate direct de pe ecranul principal.</string>
     <!-- Placeholder is for non-translatable app_name-->
-    <string name="setting_widget_selection_additional_description">Pentru a adăuga widget-ul, țineți apăsat oriunde pe ecranul de pornire, apoi selectați %1$s din meniul afișat.</string>
+    <string name="setting_widget_selection_additional_description">Pentru a adăuga modulul, țineți apăsat oriunde pe ecranul de pornire, apoi selectați %1$s din meniul de module.</string>
     <string name="settings_widget_selection_button_title">Adăugare widget</string>
     <string name="setting_widget_try_title">Încercați widget-ul Proton VPN</string>
     <!-- Content description used by accessibility services for a button for dismissing (hiding)
@@ -984,6 +1032,17 @@
          "Unavailable, Switzerland. Double tap to upgrade"
         -->
     <string name="accessibility_action_upgrade">modificare</string>
+    <!-- Name of the click action on items that end the current VPN connection, e.g. the option
+         the user is connected with in the TV country menu.
+         Only used by accessibility services.
+        -->
+    <string name="accessibility_action_disconnect">deconectare</string>
+    <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
+         with ways to connect to that country (fastest server, random server, a specific city).
+         Only used by accessibility services, they read it as part of the hint for the long press
+         action.
+        -->
+    <string name="accessibility_action_show_connection_options">afișare opțiuni de conectare</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1489,47 +1548,47 @@
     <plurals name="full_name_speed_kilobytes_per_second">
         <item quantity="one">%1$s kibibait pe secundă</item>
         <item quantity="few">%1$s kibibaiți pe secundă</item>
-        <item quantity="other">%1$s kibibaiți pe secundă</item>
+        <item quantity="other">%1$s de kibibaiți pe secundă</item>
     </plurals>
     <plurals name="full_name_speed_megabytes_per_second">
         <item quantity="one">%1$s mibibait pe secundă</item>
         <item quantity="few">%1$s mibibaiți pe secundă</item>
-        <item quantity="other">%1$s mibibaiți pe secundă</item>
+        <item quantity="other">%1$s de mibibaiți pe secundă</item>
     </plurals>
     <plurals name="full_name_speed_gigabytes_per_second">
         <item quantity="one">%1$s gibibait pe secundă</item>
         <item quantity="few">%1$s gibibaiți pe secundă</item>
-        <item quantity="other">%1$s gibibaiți pe secundă</item>
+        <item quantity="other">%1$s de gibibaiți pe secundă</item>
     </plurals>
     <plurals name="full_name_speed_terabytes_per_second">
         <item quantity="one">%1$s tibibait pe secundă</item>
         <item quantity="few">%1$s tibibaiți pe secundă</item>
-        <item quantity="other">%1$s tibibaiți pe secundă</item>
+        <item quantity="other">%1$s de tibibaiți pe secundă</item>
     </plurals>
     <plurals name="full_name_traffic_volume_bytes">
         <item quantity="one">%1$s bait</item>
         <item quantity="few">%1$s baiți</item>
-        <item quantity="other">%1$s baiți</item>
+        <item quantity="other">%1$s de baiți</item>
     </plurals>
     <plurals name="full_name_traffic_volume_kilobytes">
         <item quantity="one">%1$s kibibait</item>
         <item quantity="few">%1$s kibibaiți</item>
-        <item quantity="other">%1$s kibibaiți</item>
+        <item quantity="other">%1$s de kibibaiți</item>
     </plurals>
     <plurals name="full_name_traffic_volume_megabytes">
         <item quantity="one">%1$s mibibait</item>
         <item quantity="few">%1$s mibibaiți</item>
-        <item quantity="other">%1$s mibibaiți</item>
+        <item quantity="other">%1$s de mibibaiți</item>
     </plurals>
     <plurals name="full_name_traffic_volume_gigabytes">
         <item quantity="one">%1$s gibibait</item>
         <item quantity="few">%1$s gibibaiți</item>
-        <item quantity="other">%1$s gibibaiți</item>
+        <item quantity="other">%1$s de gibibaiți</item>
     </plurals>
     <plurals name="full_name_traffic_volume_terabytes">
         <item quantity="one">%1$s tibibait</item>
         <item quantity="few">%1$s tibibaiți</item>
-        <item quantity="other">%1$s tibibaiți</item>
+        <item quantity="other">%1$s de tibibaiți</item>
     </plurals>
     <string name="traffic_volume_bytes">%1$s B</string>
     <string name="traffic_volume_kilobytes">%1$s KiB</string>
@@ -1618,7 +1677,7 @@
     <string name="settings_advanced_nat_type_moderate_short">Tip 2</string>
     <string name="settings_advanced_nat_type_strict_description">Restricționează datele care intră în rețeaua proprie. Această opțiune este mai sigură, dar poate face mai dificilă conexiunile jocurilor cu utilizatori multipli.</string>
     <string name="settings_advanced_nat_type_moderate_description">O anumită restricție la datele care intră în rețeaua personală. Această opțiune este cea mai bună pentru jocurile video online.</string>
-    <string name="settings_split_tunneling_description">Personalizați-vă conexiunea decizând care aplicații și adrese IP sunt protejate de VPN. %1$s</string>
+    <string name="settings_split_tunneling_description">Personalizați-vă conexiunea decizând ce aplicații și adrese IP sunt protejate de VPN. %1$s</string>
     <string name="settings_protocol_description">Un protocol VPN determină modul în care datele se mută între un server VPN și dispozitivul personal. %1$s</string>
     <string name="settings_protocol_description_no_link">Un protocol VPN determină modul în care datele se mută între un server VPN și dispozitivul personal.</string>
     <string name="settings_protocol_section_speed">Viteză (UDP)</string>

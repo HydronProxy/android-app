@@ -255,6 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">Activé</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Désactivé</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">Indisponible</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">Activé</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Désactivé</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">Activé</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Désactivé</string>
     <string name="custom_dns_item_removed_snackbar">L\'élément a été retiré.</string>
     <string name="netshield_free_description">Bloquez les publicités, les traqueurs et les logiciels malveillants sur les sites internet et les applications.</string>
     <string name="netshield_what_data_means">Explication des statistiques NetShield</string>
@@ -316,13 +320,45 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">%1$s %% de charge serveur</string>
+    <string name="tv_server_list_load">%1$s%% server load</string>
     <string name="tv_recently_used_servers">Serveurs récemment utilisés</string>
     <string name="tv_available_servers">Serveurs disponibles</string>
     <string name="tv_locked_servers">Serveurs verrouillés</string>
     <string name="tv_other_servers">Autres serveurs</string>
     <string name="tv_server_list">Liste de serveurs</string>
     <string name="tv_server_list_action_unavailable">Indisponible</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
+    <string name="tv_vpn_status_unprotected">Non protégé</string>
+    <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
+    <string name="tv_vpn_status_connecting">Connexion en cours</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
+    <string name="tv_vpn_status_protected">Protégé</string>
+    <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
+    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
+    <string name="tv_country_tile_connected">Connecté</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
+    <string name="tv_country_tile_connecting">Connexion en cours</string>
+    <!-- Status label below a country flag on the TV home screen when all servers in the country are under maintenance. -->
+    <string name="tv_country_tile_maintenance">Maintenance</string>
+    <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
+    <plurals name="tv_country_tile_cities">
+        <item quantity="one">%1$d ville</item>
+        <item quantity="other">%1$d villes</item>
+    </plurals>
+    <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
+    <plurals name="tv_country_tile_states">
+        <item quantity="one">%1$d état</item>
+        <item quantity="other">%1$d états</item>
+    </plurals>
+    <!-- Title above the grid of all country flags on the TV home screen. -->
+    <string name="tv_countries_grid_all_countries_title">Tous les pays</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
+    <string name="tv_country_menu_fastest">Le plus rapide</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
+    <string name="tv_country_menu_random">Aléatoire</string>
+    <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
+    <string name="tv_country_menu_in_maintenance">En maintenance</string>
     <string name="notification_subscription_expired_title">Votre abonnement Proton VPN a expiré.</string>
     <string name="notification_subscription_expired_content">Nous avons dû vous attribuer un abonnement avec moins de fonctionalités, mais nous vous reconnectons au serveur le plus rapide qui est disponible avec cet abonnement.</string>
     <string name="notification_subscription_expired_no_reconnection_content">Votre abonnement contient moins de fonctionnalités.</string>
@@ -354,8 +390,8 @@
 
          Example: 1364 servers, 55 countries -->
     <plurals name="upsell_many_servers">
-        <item quantity="one">%1$d serveur</item>
-        <item quantity="other">%1$d serveurs</item>
+        <item quantity="one">%1$d serveur</item>
+        <item quantity="other">%1$d serveurs</item>
     </plurals>
     <!-- Number of countries available in the service.
          This phrase will be combined with "upsell_many_countries" to form:<upsell_many_servers>, <upsell_many_countries>.
@@ -363,8 +399,8 @@
 
          Example: 1364 servers, 55 countries -->
     <plurals name="upsell_many_countries">
-        <item quantity="one">%1$d pays</item>
-        <item quantity="other">%1$d pays</item>
+        <item quantity="one">%1$d pays</item>
+        <item quantity="other">%1$d pays</item>
     </plurals>
     <string name="upsell_upgrade_again">Passez de nouveau à la version supérieure pour profiter de toutes les fonctionnalités :</string>
     <!-- Number of servers inserted as %1$s in the "upgrade_plus_countries_title_new".
@@ -374,8 +410,8 @@
          1200 secure servers
          -->
     <plurals name="upgrade_plus_servers_new">
-        <item quantity="one">%d serveur sécurisé</item>
-        <item quantity="other">%d serveurs sécurisés</item>
+        <item quantity="one">%d serveur sécurisé</item>
+        <item quantity="other">%d serveurs sécurisés</item>
     </plurals>
     <!-- Number of countries inserted as %2$s in "upgrade_plus_countries_title_new".
 
@@ -383,8 +419,8 @@
          55 countries
          -->
     <plurals name="upgrade_plus_countries">
-        <item quantity="one">%d pays</item>
-        <item quantity="other">%d pays</item>
+        <item quantity="one">%d pays</item>
+        <item quantity="other">%d pays</item>
     </plurals>
     <string name="upgrade_not_now_button">Plus tard</string>
     <!-- Content description for plan selection list.
@@ -422,7 +458,7 @@
     <string name="upsell_panel_general_benefit_block_ads">Bloquez les publicités et les traqueurs</string>
     <string name="upsell_panel_general_benefit_countries">Pays disponibles</string>
     <!-- %1$s - number of countries rounded to full tens. Example: 120+, 130+, 140+ -->
-    <string name="upsell_panel_general_benefit_countries_rounded">%1$d +</string>
+    <string name="upsell_panel_general_benefit_countries_rounded">%1$d+</string>
     <string name="upsell_panel_general_benefit_devices">Appareils protégés</string>
     <string name="upsell_panel_general_benefit_location">Choisissez votre emplacement</string>
     <string name="upsell_panel_general_benefit_server">Choisissez votre serveur</string>
@@ -538,6 +574,16 @@
     <string name="upsell_tv_customization_title">Obtenez des personnalisations VPN avancées avec Plus</string>
     <string name="upsell_tv_customization_description"><![CDATA[Accédez aux <b>connexions LAN</b>, au <b>DNS personnalisé</b> et à des fonctionnalités VPN plus avancées.]]></string>
     <string name="upsell_tv_fallback_description">Rendez-vous sur le site internet de Proton VPN pour changer votre abonnement.</string>
+    <!-- Displayed below a QR code and above a URL represented by the QR code. -->
+    <string name="upsell_tv_non_iap_scan_code">Scannez le code ou rendez-vous sur :</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">Serveurs haut débit pour le streaming et les jeux vidéo</string>
+    <string name="upsell_tv_non_iap_netshield_title">Protégez votre téléviseur contre les logiciels malveillants</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Moins de publicités sur les sites web que vous consultez sur votre téléviseur</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Accédez à votre serveur multimédia et à vos appareils domestiques</string>
+    <string name="upsell_tv_non_iap_customization_description">Autorisez les connexions LAN et configurez un serveur DNS personnalisé.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Votre abonnement passe à Proton Free et nous vous reconnectons au serveur gratuit le plus rapide.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Peut-être plus tard</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">Vous pourrez à nouveau accéder aux fonctionnalités premium une fois le paiement effectué. Dans l\'immédiat, nous nous reconnectons au serveur le plus rapide de l\'abonnement gratuit.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -552,8 +598,8 @@
     <string name="payment_price_per_month">mois</string>
     <string name="payment_price_per_year">an</string>
     <plurals name="payment_price_cycle_label_day">
-        <item quantity="one">%1$d jour</item>
-        <item quantity="other">%1$d jours</item>
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
     </plurals>
     <plurals name="payment_price_cycle_label_week">
         <item quantity="one">%1$d semaine</item>
@@ -620,14 +666,14 @@
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_renewal_price_message_monthly">
-        <item quantity="one">L\'abonnement est renouvelé automatiquement à %1$s par mois</item>
+        <item quantity="one">L\'abonnement est renouvelé automatiquement à %1$s par mois.</item>
         <item quantity="other">L\'abonnement est renouvelé automatiquement à %1$s tous les %2$d mois</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_renewal_price_message_yearly">
-        <item quantity="one">L\'abonnement est renouvelé automatiquement à %1$s par an</item>
+        <item quantity="one">L\'abonnement est renouvelé automatiquement à %1$s par an.</item>
         <item quantity="other">L\'abonnement est renouvelé automatiquement à %1$s tous les %2$d ans</item>
     </plurals>
     <!--
@@ -672,7 +718,7 @@
      %1$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_for_days">
         <item quantity="one">pour le premier jour</item>
-        <item quantity="other">pour les %1$d premiers jours</item>
+        <item quantity="other">for the first %1$d days</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -680,7 +726,7 @@
      %1$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_for_weeks">
         <item quantity="one">pour la première semaine</item>
-        <item quantity="other">pour les %1$d premières semaines</item>
+        <item quantity="other">for the first %1$d weeks</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -688,7 +734,7 @@
      %1$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_for_months">
         <item quantity="one">pour le premier mois</item>
-        <item quantity="other">pour les %1$d premiers mois</item>
+        <item quantity="other">for the first %1$d months</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -696,7 +742,7 @@
      %1$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_discount_for_years">
         <item quantity="one">pour la première année</item>
-        <item quantity="other">pour les %1$d premières années</item>
+        <item quantity="other">for the first %1$d years</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -857,7 +903,7 @@
     <!-- See offer_time_left, example: 2 minutes 5 seconds left -->
     <plurals name="time_left_minutes">
         <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
+        <item quantity="other">%1$d minutes</item>
     </plurals>
     <!-- See offer_time_left, example: 2 hours 5 minutes left -->
     <plurals name="time_left_hours">
@@ -866,8 +912,8 @@
     </plurals>
     <!-- See offer_time_left, example: 2 days 5 hours left -->
     <plurals name="time_left_days">
-        <item quantity="one">%1$d jour</item>
-        <item quantity="other">%1$d jours</item>
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
     </plurals>
     <string name="server_change_max_reached">Vous avez atteint le nombre maximum de changements de serveurs Free pour le moment.</string>
     <string name="server_change_upsell">Disposez d\'un nombre illimité de changements avec VPN Plus.</string>
@@ -947,6 +993,17 @@
          "Unavailable, Switzerland. Double tap to upgrade"
         -->
     <string name="accessibility_action_upgrade">changer d\'abonnement</string>
+    <!-- Name of the click action on items that end the current VPN connection, e.g. the option
+         the user is connected with in the TV country menu.
+         Only used by accessibility services.
+        -->
+    <string name="accessibility_action_disconnect">se déconnecter</string>
+    <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
+         with ways to connect to that country (fastest server, random server, a specific city).
+         Only used by accessibility services, they read it as part of the hint for the long press
+         action.
+        -->
+    <string name="accessibility_action_show_connection_options">afficher les options de connexion</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1494,8 +1551,8 @@
     <string name="error_vpn_waiting_for_network">En attente d\'un réseau</string>
     <!-- tag(Redesign_2023) -->
     <plurals name="connection_details_days">
-        <item quantity="one">%1$d jour</item>
-        <item quantity="other">%1$d jours</item>
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
     </plurals>
     <!-- tag(Redesign_2023) -->
     <string name="connection_details_hours_shortened">%1$d h</string>

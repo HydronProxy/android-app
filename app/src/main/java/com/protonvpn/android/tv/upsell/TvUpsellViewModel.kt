@@ -32,6 +32,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
@@ -41,14 +42,17 @@ import javax.inject.Inject
 class TvUpsellViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val serverListUpdaterPrefs: ServerListUpdaterPrefs,
+    isTvNonIapScreenDisabled: IsTvNonIapScreenDisabled,
 ) : ViewModel() {
 
     data class ViewState(
-        @DrawableRes val imageResId: Int,
-        @StringRes val titleResId: Int,
-        @StringRes val descriptionResId: Int,
+        @param:DrawableRes val imageResId: Int,
+        @param:StringRes val titleResId: Int,
+        @param:StringRes val descriptionResId: Int,
         val descriptionArgs: (Context) -> Array<String> = { emptyArray() },
     )
+
+    val upsellContent: TvUpsellContent? = savedStateHandle[KEY_PAID_FEATURE]
 
     val viewStateFlow: StateFlow<ViewState?> = savedStateHandle
         .getStateFlow<TvUpsellContent?>(
@@ -58,7 +62,7 @@ class TvUpsellViewModel @Inject constructor(
         .filterNotNull()
         .mapLatest { paidFeature ->
             when (paidFeature) {
-                TvUpsellContent.AllCountries -> ViewState(
+                is TvUpsellContent.Country -> ViewState(
                     imageResId = R.drawable.worldwide_coverage_tv,
                     titleResId = R.string.upsell_tv_all_countries_title,
                     descriptionResId = R.string.upsell_tv_all_countries_description,
@@ -102,8 +106,23 @@ class TvUpsellViewModel @Inject constructor(
                     titleResId = R.string.upsell_tv_subscription_expired_title,
                     descriptionResId = R.string.upsell_tv_subscription_expired_description
                 )
+
+                TvUpsellContent.PaymentPending -> ViewState(
+                    imageResId = R.drawable.upsell_tv_subscription_expired,
+                    titleResId = R.string.notification_delinquent_title,
+                    descriptionResId = R.string.notification_delinquent_content,
+                )
             }
         }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = null,
+        )
+
+    // Null until the flag is known, the UI must not render either variant before that.
+    val isNonIapScreenEnabled: StateFlow<Boolean?> = isTvNonIapScreenDisabled.observe()
+        .map { disabled -> !disabled }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(),

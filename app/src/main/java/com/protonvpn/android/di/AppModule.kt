@@ -89,10 +89,14 @@ import com.protonvpn.android.telemetry.SnapshotScheduler
 import com.protonvpn.android.telemetry.TelemetryReporter
 import com.protonvpn.android.telemetry.TelemetryUploadScheduler
 import com.protonvpn.android.telemetry.TelemetryUploadWorkerScheduler
+import com.protonvpn.android.tv.main_screen.IsTvMainScreenRedesignEnabled
+import com.protonvpn.android.tv.main_screen.IsTvMainScreenRedesignEnabledImpl
 import com.protonvpn.android.tv.settings.IsTvAutoConnectFeatureFlagEnabled
 import com.protonvpn.android.tv.settings.IsTvAutoConnectFeatureFlagEnabledImpl
 import com.protonvpn.android.tv.upsell.IsTvIapEnabled
 import com.protonvpn.android.tv.upsell.IsTvIapEnabledImpl
+import com.protonvpn.android.tv.upsell.IsTvNonIapScreenDisabled
+import com.protonvpn.android.tv.upsell.IsTvNonIapScreenDisabledImpl
 import com.protonvpn.android.tv.usecases.IsIsTvFreeUserAlphabeticalSortingForCountriesEnabledEnabledImpl
 import com.protonvpn.android.tv.usecases.IsTvFavoriteCountryForFreeUserDisabled
 import com.protonvpn.android.tv.usecases.IsTvFavoriteCountryForFreeUserDisabledImpl
@@ -458,6 +462,12 @@ object AppModule {
 
         @Binds
         fun bindIsTvIapEnabled(impl: IsTvIapEnabledImpl): IsTvIapEnabled
+
+        @Binds
+        fun bindIsTvMainScreenRedesignEnabled(impl: IsTvMainScreenRedesignEnabledImpl): IsTvMainScreenRedesignEnabled
+
+        @Binds
+        fun bindIsTvNonIapScreenDisabled(impl: IsTvNonIapScreenDisabledImpl): IsTvNonIapScreenDisabled
 
         @Binds
         fun bindTvDisableFavoriteCountryForFreeUser(

@@ -207,7 +207,7 @@
     <string name="troubleshootContactUsSectionTitle">Trenger du fortsatt hjelp? Kontakt oss direkte</string>
     <string name="troubleshootCustomerSupport">Kundestøtte</string>
     <string name="settingsAllowAlternativeRoutingTitle">Alternativ ruting</string>
-    <string name="settingsAllowAlternativeRoutingDescription"><![CDATA[Hvis Proton er blokkert, tillat appen å prøve alternative stier for å nå Proton-serverne. <a href="%1$s">Lær mer</a>.]]></string>
+    <string name="settingsAllowAlternativeRoutingDescription"><![CDATA[I tilfelle Proton er blokkert, la appen prøve alternative baner for å nå Proton-servere. <a href="%1$s">Lær mer</a>]]></string>
     <string name="troubleshootGovernmentBlockTitle">Regjeringsblokkering</string>
     <string name="troubleshootGovernmentBlockDescription"><![CDATA[Kan hende landet ditt blokkerer tilgang til Proton. Prøv å bruke <a href=\'%1$s\'>Tor</a> for å få tilgang til Proton.]]></string>
     <string name="settingsKillSwitchEnableTitle">Hvordan aktivere nødstopp</string>
@@ -255,6 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">På</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Av</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">Utilgjengelig</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">On</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Off</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">On</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Off</string>
     <string name="custom_dns_item_removed_snackbar">Elementet er fjernet</string>
     <string name="netshield_free_description">Blokkér annonser, sporere og skadelig programvare på nettsteder og apper</string>
     <string name="netshield_what_data_means">Forklaring av NetShield-statistikk</string>
@@ -301,7 +305,7 @@
     <string name="tv_detail_description_country_not_available">Dette landet er ikke tilgjengelig. Få flere strømmealternativer med en Proton VPN Plus-plan.</string>
     <string name="tv_detail_description_plus">Strøm favorittvideoene, -filmene eller -sportene dine med appene dine.</string>
     <string name="tv_login_title_welcome">Strøm favorittvideoinnholdet ditt</string>
-    <string name="tv_login_welcome_description_bottom"><![CDATA[Skaff deg din Proton VPN-konto på <b>%1$s</b>]]></string>
+    <string name="tv_login_welcome_description_bottom"><![CDATA[Skaff deg Proton VPN-konto på <b>%1$s</b>]]></string>
     <string name="back">Tilbake</string>
     <string name="tv_vpn_error_dialog_title">VPN-forbindelse mislyktes</string>
     <string name="tv_signout_label">Logg av</string>
@@ -323,6 +327,38 @@
     <string name="tv_other_servers">Andre servere</string>
     <string name="tv_server_list">Serverliste</string>
     <string name="tv_server_list_action_unavailable">Utilgjengelig</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
+    <string name="tv_vpn_status_unprotected">Unprotected</string>
+    <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
+    <string name="tv_vpn_status_connecting">Connecting</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
+    <string name="tv_vpn_status_protected">Protected</string>
+    <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
+    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
+    <string name="tv_country_tile_connected">Tilkoblet</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
+    <string name="tv_country_tile_connecting">Kobler til</string>
+    <!-- Status label below a country flag on the TV home screen when all servers in the country are under maintenance. -->
+    <string name="tv_country_tile_maintenance">Vedlikehold</string>
+    <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
+    <plurals name="tv_country_tile_cities">
+        <item quantity="one">%1$d by</item>
+        <item quantity="other">%1$d byer</item>
+    </plurals>
+    <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
+    <plurals name="tv_country_tile_states">
+        <item quantity="one">%1$d stat</item>
+        <item quantity="other">%1$d stater</item>
+    </plurals>
+    <!-- Title above the grid of all country flags on the TV home screen. -->
+    <string name="tv_countries_grid_all_countries_title">Alle land</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
+    <string name="tv_country_menu_fastest">Raskeste</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
+    <string name="tv_country_menu_random">Tilfeldig</string>
+    <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
+    <string name="tv_country_menu_in_maintenance">Under vedlikehold</string>
     <string name="notification_subscription_expired_title">Proton VPN-abonnementsplanen din er utløpt</string>
     <string name="notification_subscription_expired_content">Vi måtte nedgradere planen din, men vi kobler deg til den raskeste serveren som er tilgjengelig på den planen.</string>
     <string name="notification_subscription_expired_no_reconnection_content">Abonnementet ditt er nedgradert.</string>
@@ -538,6 +574,16 @@
     <string name="upsell_tv_customization_title">Få avanserte VPN-tilpasninger med Plus</string>
     <string name="upsell_tv_customization_description"><![CDATA[Lås opp <b>LAN-forbindelser</b>, <b>Egendefinert DNS</b> og mer avanserte VPN-funksjoner.]]></string>
     <string name="upsell_tv_fallback_description">Gå til Proton VPN-nettstedet for å oppgradere planen din.</string>
+    <!-- Displayed below a QR code and above a URL represented by the QR code. -->
+    <string name="upsell_tv_non_iap_scan_code">Scan the code or visit:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
+    <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Reach your media server and home devices</string>
+    <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Your plan has been downgraded to Proton Free, and we’re reconnecting you to the fastest free server.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Maybe later</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">You will be able to access premium features again after these are paid. For now, we are reconnecting to the fastest Free plan server available.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -672,7 +718,7 @@
      %1$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_for_days">
         <item quantity="one">den første dagen</item>
-        <item quantity="other">for de første %1$d dagene</item>
+        <item quantity="other">de første %1$d dagene</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -680,7 +726,7 @@
      %1$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_for_weeks">
         <item quantity="one">den første uken</item>
-        <item quantity="other">for de første %1$d ukene</item>
+        <item quantity="other">de første %1$d ukene</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -688,7 +734,7 @@
      %1$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_for_months">
         <item quantity="one">den første måneden</item>
-        <item quantity="other">for de første %1$d månedene</item>
+        <item quantity="other">de første %1$d månedene</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -696,7 +742,7 @@
      %1$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_discount_for_years">
         <item quantity="one">det første året</item>
-        <item quantity="other">for de første %1$d årene</item>
+        <item quantity="other">de første %1$d årene</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -947,6 +993,17 @@
          "Unavailable, Switzerland. Double tap to upgrade"
         -->
     <string name="accessibility_action_upgrade">oppgrader</string>
+    <!-- Name of the click action on items that end the current VPN connection, e.g. the option
+         the user is connected with in the TV country menu.
+         Only used by accessibility services.
+        -->
+    <string name="accessibility_action_disconnect">koble fra</string>
+    <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
+         with ways to connect to that country (fastest server, random server, a specific city).
+         Only used by accessibility services, they read it as part of the hint for the long press
+         action.
+        -->
+    <string name="accessibility_action_show_connection_options">vis tilkoblingsalternativer</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1092,7 +1149,7 @@
          Example, if there are 5 countries to select from the text will be:
          Auto selected from [flags]+2
          -->
-    <string name="connection_info_auto_selected_free_countries_more">Automatisk valgt fra [flags]+%1$d</string>
+    <string name="connection_info_auto_selected_free_countries_more">Auto-valgt fra [flags]+%1$d</string>
     <!-- tag(Redesign_2023)
          Accessibility label describing a connection to a free server that is automatically selected
          from one in several countries. Placed directly below fastest_free_server.
@@ -1100,8 +1157,8 @@
          $1%d - replaced with number of countries.
          -->
     <plurals name="connection_info_accessibility_auto_selected_free_countries">
-        <item quantity="one">Automatisk valgt fra %1$d land</item>
-        <item quantity="other">Automatisk valgt fra %1$d land</item>
+        <item quantity="one">Auto-valgt fra %1$d land</item>
+        <item quantity="other">Auto-valgt fra %1$d land</item>
     </plurals>
     <string name="connection_info_auto_selected_free_countries_plain">Auto-valgt fra gratis land.</string>
     <!-- tag(Redesign_2023)
@@ -1188,7 +1245,7 @@
     <!-- tag(Redesign_2023): Displayed in a dialog -->
     <string name="message_city_servers_in_maintenance">Alle servere i denne byen er under vedlikehold</string>
     <!-- State means here US state, like California -->
-    <string name="message_state_servers_in_maintenance">All servere i denne staten er under vedlikehold</string>
+    <string name="message_state_servers_in_maintenance">Alle servere i denne staten er under vedlikehold</string>
     <!-- tag(Redesign_2023): Displayed in a dialog -->
     <string name="message_server_in_maintenance">Serveren blir vedlikeholdt</string>
     <!-- tag(Redesign_2023): Displayed in a dialog -->
@@ -1274,7 +1331,7 @@
     <string name="country_filter_servers_list_header">Servere</string>
     <string name="country_filter_secure_core_list_header">Secure Core-land (%1$d)</string>
     <string name="country_filter_p2p_list_header">P2P-land (%1$d)</string>
-    <string name="country_filter_p2p_list_header_cities">P2P-land (%1$d)</string>
+    <string name="country_filter_p2p_list_header_cities">P2P-byer (%1$d)</string>
     <string name="country_filter_p2p_list_header_states">P2P-stater (%1$d)</string>
     <string name="counrty_filter_p2p_servers_list_header">P2P-servere</string>
     <string name="country_filter_tor_list_header">Tor-land (%1$d)</string>
@@ -1283,7 +1340,7 @@
     <!-- Content description for server load indicator. Used by accessibility services only.
          Note: the trailing \'%\' sign needs to be doubled
          (this doesn\'t apply to other percent sign characters, e.g. ٪). -->
-    <string name="country_filter_server_load_content_description">Belastning: %1$s %%</string>
+    <string name="country_filter_server_load_content_description">Belastning: %1$s%%</string>
     <!-- tag(Redesign_2023)
          Indicates that VPN is connected and network is protected
     -->
@@ -1408,7 +1465,7 @@
     <string name="connection_feature_smart_routing_title">Smart Routing</string>
     <string name="connection_feature_smart_routing_description">Kobler deg til destinasjonslandet ditt gjennom servere som fysisk befinner seg et annet sted.</string>
     <!-- Placeholder will be replaced by a list of country names separated by commas, e.g, Connects you to your destination country through servers physically located elsewhere: Canada, Mexico, United States.  -->
-    <string name="connection_feature_smart_routing_description_with_countries">Kobler deg til destinasjonslandet ditt gjennom servere som fysisk befinner seg et annet sted: %1$s.</string>
+    <string name="connection_feature_smart_routing_description_with_countries">Kobler deg til destinasjonslandet gjennom servere som fysisk befinner seg et annet sted: %1$s.</string>
     <!--
         %1$s - physical server location country
         %2$s - destination country
@@ -1473,7 +1530,7 @@
     </plurals>
     <plurals name="full_name_traffic_volume_megabytes">
         <item quantity="one">%1$s megabyte</item>
-        <item quantity="other">%1$s megabytes</item>
+        <item quantity="other">%1$s megabyte</item>
     </plurals>
     <plurals name="full_name_traffic_volume_gigabytes">
         <item quantity="one">%1$s gigabyte</item>
@@ -1526,7 +1583,7 @@
     <!-- Important: please note the double % sign after 400. It is displayed as a single % in the app.
          (this doesn\'t apply to other percent sign characters, e.g. ٪)
          %1$s - will have translated learn_more value -->
-    <string name="settings_vpn_accelerator_description">Øk tilkoblingshastigheten din med opptil 400%% med ytelsesforbedrende teknologier. %1$s</string>
+    <string name="settings_vpn_accelerator_description">Øk tilkoblingshastigheten med opptil 400 %% med ytelsesforbedrende teknologier. %1$s.</string>
     <string name="settings_account_settings_title">Kontoinnstillinger</string>
     <string name="settings_account_change_password">Endre passord</string>
     <string name="settings_account_recovery_email">E-post for gjenoppretting</string>
@@ -1569,7 +1626,7 @@
     <string name="settings_advanced_nat_type_moderate_short">Type 2</string>
     <string name="settings_advanced_nat_type_strict_description">Begrenser dataene som kommer inn i nettverket. Dette alternativet er sikrere, men kan gjøre node-til-node-spilltilkoblinger vanskeligere.</string>
     <string name="settings_advanced_nat_type_moderate_description">Noen begrensninger på data som kommer inn i nettverket ditt. Dette alternativet er best for nettvideospill.</string>
-    <string name="settings_split_tunneling_description">Tilpass tilkoblingen din ved å bestemme hvilke apper og IP-adresser som er beskyttet av VPN. %1$s.</string>
+    <string name="settings_split_tunneling_description">Tilpass tilkoblingen ved å bestemme hvilke apper og IP-adresser som er beskyttet av VPN. %1$s.</string>
     <string name="settings_protocol_description">En VPN-protokoll bestemmer hvordan data beveger seg mellom en VPN-server og enheten din. %1$s.</string>
     <string name="settings_protocol_description_no_link">En VPN-protokoll bestemmer hvordan data beveger seg mellom en VPN-server og enheten din.</string>
     <string name="settings_protocol_section_speed">Hastighet (UDP)</string>
@@ -1694,7 +1751,7 @@
     <string name="profiles_button_create_profile">Opprett profil</string>
     <string name="profile_deleted_snackbar_message">Profil slettet</string>
     <string name="profile_connected_edit_setting">Denne innstillingen er koblet til den aktive profilen din. \n\nRediger profilen din for å gjøre endringer, eller koble fra for å redigere de generelle VPN-innstillingene dine.</string>
-    <string name="profile_connected_dialog_title">Administrer %1$s i profiler</string>
+    <string name="profile_connected_dialog_title">Administrer %1$s i Profiler</string>
     <string name="undo">Angre</string>
     <string name="profile_unavailable_dialog_title">Profilen er utilgjengelig</string>
     <!-- %1$s - profile name

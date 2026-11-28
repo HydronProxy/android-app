@@ -255,6 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">Activat</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Desactivat</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">No disponible</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">Activat</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Desactivat</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">Activat</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Desactivat</string>
     <string name="custom_dns_item_removed_snackbar">S\'ha esborrat l\'element.</string>
     <string name="netshield_free_description">Bloqueja anuncis, rastrejadors i programari maliciós en llocs web i aplicacions</string>
     <string name="netshield_what_data_means">Explicació de les estadístiques del NetShield</string>
@@ -316,13 +320,45 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">Càrrega del servidor %1$s%%</string>
+    <string name="tv_server_list_load">%1$s%% de càrrega del servidor</string>
     <string name="tv_recently_used_servers">Servidors utilitzats recentment</string>
     <string name="tv_available_servers">Servidors disponibles</string>
     <string name="tv_locked_servers">Servidors bloquejats</string>
     <string name="tv_other_servers">Altres servidors</string>
     <string name="tv_server_list">Llista de servidors</string>
     <string name="tv_server_list_action_unavailable">No disponible</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
+    <string name="tv_vpn_status_unprotected">Sense protecció</string>
+    <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
+    <string name="tv_vpn_status_connecting">S\'està connectant</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
+    <string name="tv_vpn_status_protected">Protegit</string>
+    <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
+    <string name="tv_vpn_status_action_connect_fastest">Connecteu-vos al més ràpid</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
+    <string name="tv_country_tile_connected">Connectat</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
+    <string name="tv_country_tile_connecting">S\'està connectant</string>
+    <!-- Status label below a country flag on the TV home screen when all servers in the country are under maintenance. -->
+    <string name="tv_country_tile_maintenance">En manteniment</string>
+    <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
+    <plurals name="tv_country_tile_cities">
+        <item quantity="one">%1$d ciutat</item>
+        <item quantity="other">%1$d ciutats</item>
+    </plurals>
+    <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
+    <plurals name="tv_country_tile_states">
+        <item quantity="one">%1$d estat</item>
+        <item quantity="other">%1$d estats</item>
+    </plurals>
+    <!-- Title above the grid of all country flags on the TV home screen. -->
+    <string name="tv_countries_grid_all_countries_title">Tots els països</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
+    <string name="tv_country_menu_fastest">La més ràpida</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
+    <string name="tv_country_menu_random">Aleatori</string>
+    <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
+    <string name="tv_country_menu_in_maintenance">En manteniment</string>
     <string name="notification_subscription_expired_title">La vostra subscripció al pla de Proton VPN ha caducat.</string>
     <string name="notification_subscription_expired_content">Hem hagut de descarregar de categoria el vostre pla, però us estem tornant a connectar al servidor més ràpid disponible d\'aquest pla.</string>
     <string name="notification_subscription_expired_no_reconnection_content">La vostra subscripció ha baixat de categoria.</string>
@@ -538,6 +574,16 @@
     <string name="upsell_tv_customization_title">Aconseguiu una personalització avançada de VPN amb Plus</string>
     <string name="upsell_tv_customization_description"><![CDATA[Desbloquegeu <b>connexions LAN</b>, <b>DNS personalitzades</b> i funcions VPN més avançades.]]></string>
     <string name="upsell_tv_fallback_description">Aneu al lloc web de Proton VPN per millorar el vostre pla.</string>
+    <!-- Displayed below a QR code and above a URL represented by the QR code. -->
+    <string name="upsell_tv_non_iap_scan_code">Escanegeu el codi o visiteu:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">Servidors d\'alta velocitat per a reproducció en línia i jocs</string>
+    <string name="upsell_tv_non_iap_netshield_title">Mantingueu el programari maliciós lluny del vostre televisor</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Menys anuncis als llocs web que obriu al vostre televisor</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Accediu al vostre servidor de continguts multimèdia i dispositius domèstics</string>
+    <string name="upsell_tv_non_iap_customization_description">Permeteu les connexions a la LAN i configureu un DNS personalitzat.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">El vostre pla s\'ha rebaixat a Proton Free i us tornem a connectar al servidor gratuït més ràpid.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Potser més tard</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">Podreu tornar a accedir a les característiques prèmium un cop hàgiu fet el pagament. Mentrestant, us tornem a connectar al servidor més ràpid disponible del pla gratuït.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -620,14 +666,14 @@
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_renewal_price_message_monthly">
-        <item quantity="one">La subscripció es renovarà automàticament a %1$s/mes</item>
+        <item quantity="one">La subscripció es renova automàticament a %1$s/mes</item>
         <item quantity="other">La subscripció es renovarà automàticament a %1$s cada %2$d mesos</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_renewal_price_message_yearly">
-        <item quantity="one">La subscripció es renovarà automàticament a %1$s/any</item>
+        <item quantity="one">La subscripció es renova automàticament a %1$s/any</item>
         <item quantity="other">La subscripció es renovarà automàticament a %1$s cada %2$d anys</item>
     </plurals>
     <!--
@@ -947,6 +993,17 @@
          "Unavailable, Switzerland. Double tap to upgrade"
         -->
     <string name="accessibility_action_upgrade">millorar</string>
+    <!-- Name of the click action on items that end the current VPN connection, e.g. the option
+         the user is connected with in the TV country menu.
+         Only used by accessibility services.
+        -->
+    <string name="accessibility_action_disconnect">desconnecta</string>
+    <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
+         with ways to connect to that country (fastest server, random server, a specific city).
+         Only used by accessibility services, they read it as part of the hint for the long press
+         action.
+        -->
+    <string name="accessibility_action_show_connection_options">mostra les opcions de connexió</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1476,8 +1533,8 @@
         <item quantity="other">%1$s megabytes</item>
     </plurals>
     <plurals name="full_name_traffic_volume_gigabytes">
-        <item quantity="one">%1$s gigabyte</item>
-        <item quantity="other">%1$s gigabytes</item>
+        <item quantity="one">%1$s Gigabyte</item>
+        <item quantity="other">%1$s Gigabytes</item>
     </plurals>
     <plurals name="full_name_traffic_volume_terabytes">
         <item quantity="one">%1$s terabyte</item>
@@ -1774,7 +1831,7 @@
     <string name="session_fork_no_account_message">Completeu l\'inici de sessió en aquest dispositiu per començar a utilitzar Proton VPN a la vostra TV</string>
     <string name="session_fork_no_account_footnote"><![CDATA[En utilitzar aquesta aplicació, accepteu els nostres <a href="">Termes i condicions</a>.]]></string>
     <string name="session_fork_no_account_signup_button">Crear un compte</string>
-    <string name="session_fork_no_account_signin_button">Iniciar la sessió</string>
+    <string name="session_fork_no_account_signin_button">Inicia la sessió</string>
     <string name="session_fork_confirmation_title">Voleu iniciar sessió a Android TV?</string>
     <string name="session_fork_confirmation_message">Això permetrà que la TV accedeixi al vostre compte de Proton.</string>
     <string name="session_fork_confirmation_bottom_note">Inicieu sessió només en dispositius de confiança</string>

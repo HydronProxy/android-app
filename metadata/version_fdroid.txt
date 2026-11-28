@@ -1,2 +1,2 @@
-versionName=5.20.98.0
-versionCode=605209800
+versionName=5.21.57.0
+versionCode=605215700

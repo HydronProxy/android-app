@@ -255,6 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">Zap.</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Vyp.</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">Nedostupné</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">Zap.</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Vyp.</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">Zap.</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Vyp.</string>
     <string name="custom_dns_item_removed_snackbar">Položka odebrána</string>
     <string name="netshield_free_description">Blokujte reklamy, sledovací prvky a malware na webových stránkách a v aplikacích</string>
     <string name="netshield_what_data_means">Vysvětlení statistik NetShield</string>
@@ -320,13 +324,49 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">Vytížení serveru %1$s%%</string>
+    <string name="tv_server_list_load">zatížení serveru %1$s %%</string>
     <string name="tv_recently_used_servers">Nedávno použité servery</string>
     <string name="tv_available_servers">Dostupné servery</string>
     <string name="tv_locked_servers">Uzamčené servery</string>
     <string name="tv_other_servers">Ostatní servery</string>
     <string name="tv_server_list">Seznam serverů</string>
     <string name="tv_server_list_action_unavailable">Nedostupné</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
+    <string name="tv_vpn_status_unprotected">Nechráněno</string>
+    <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
+    <string name="tv_vpn_status_connecting">Připojování</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
+    <string name="tv_vpn_status_protected">Chráněno</string>
+    <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
+    <string name="tv_vpn_status_action_connect_fastest">Připojit k nejrychlejšímu</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
+    <string name="tv_country_tile_connected">Připojeno</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
+    <string name="tv_country_tile_connecting">Připojuji</string>
+    <!-- Status label below a country flag on the TV home screen when all servers in the country are under maintenance. -->
+    <string name="tv_country_tile_maintenance">Údržba</string>
+    <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
+    <plurals name="tv_country_tile_cities">
+        <item quantity="one">%1$d město</item>
+        <item quantity="few">%1$d města</item>
+        <item quantity="many">%1$d měst</item>
+        <item quantity="other">%1$d měst</item>
+    </plurals>
+    <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
+    <plurals name="tv_country_tile_states">
+        <item quantity="one">%1$d stát</item>
+        <item quantity="few">%1$d státy</item>
+        <item quantity="many">%1$d států</item>
+        <item quantity="other">%1$d států</item>
+    </plurals>
+    <!-- Title above the grid of all country flags on the TV home screen. -->
+    <string name="tv_countries_grid_all_countries_title">Všechny země</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
+    <string name="tv_country_menu_fastest">Nejrychlejší</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
+    <string name="tv_country_menu_random">Náhodný</string>
+    <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
+    <string name="tv_country_menu_in_maintenance">V údržbě</string>
     <string name="notification_subscription_expired_title">Vaše předplatné Proton VPN vypršelo</string>
     <string name="notification_subscription_expired_content">Museli jsme snížit váš tarif, ale přepojujeme vás na nejrychlejší server dostupný v rámci tohoto tarifu.</string>
     <string name="notification_subscription_expired_no_reconnection_content">Vaše předplatné bylo sníženo.</string>
@@ -554,6 +594,16 @@
     <string name="upsell_tv_customization_title">Získejte pokročilé přizpůsobení VPN s Plus</string>
     <string name="upsell_tv_customization_description"><![CDATA[Odemkněte <b>připojení LAN</b>, <b>vlastní DNS</b> a pokročilejší funkce VPN.]]></string>
     <string name="upsell_tv_fallback_description">Pro navýšení tarifu přejděte na web Proton VPN.</string>
+    <!-- Displayed below a QR code and above a URL represented by the QR code. -->
+    <string name="upsell_tv_non_iap_scan_code">Naskenujte kód nebo navštivte:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">Vysokorychlostní servery pro streamování a hraní her</string>
+    <string name="upsell_tv_non_iap_netshield_title">Chraňte svoji TV před malwarem</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Méně reklam na webových stránkách, které otevíráte na TV</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Přistupujte ke svému mediálnímu serveru a domácím zařízením</string>
+    <string name="upsell_tv_non_iap_customization_description">Povolte připojení LAN a nastavte vlastní DNS.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Váš tarif byl snížen na Proton Free a přepojujeme vás k nejrychlejšímu bezplatnému serveru.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Možná později</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">Budete moci znovu přistupovat k prémiovým funkcím po uhrazení nezaplacených faktur. Do té doby vás připojujeme k nejrychlejšímu serveru tarifu Free.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -603,27 +653,27 @@
          %2$d - replaced with number of days -->
     <plurals name="payment_discount_renewal_price_message_daily">
         <item quantity="one">Speciální nabídka. Obnovuje se automaticky za %1$s/den</item>
-        <item quantity="few">Speciálnínabídka. Obnovuje se automaticky za %1$s každé %2$d dny</item>
-        <item quantity="many">Speciálnínabídka. Obnovuje se automaticky za %1$s každých %2$d dnů</item>
-        <item quantity="other">Speciálnínabídka. Obnovuje se automaticky za %1$s každých %2$d dnů</item>
+        <item quantity="few">Speciální nabídka. Obnovuje se automaticky za %1$s každé %2$d dny</item>
+        <item quantity="many">Speciální nabídka. Obnovuje se automaticky za %1$s každých %2$d dnů</item>
+        <item quantity="other">Speciální nabídka. Obnovuje se automaticky za %1$s každých %2$d dnů</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_discount_renewal_price_message_weekly">
         <item quantity="one">Speciální nabídka. Obnovuje se automaticky za %1$s/týden</item>
-        <item quantity="few">Speciálnínabídka. Obnovuje se automaticky za %1$s každé %2$d týdny</item>
-        <item quantity="many">Speciálnínabídka. Obnovuje se automaticky za %1$s každých %2$d týdnů</item>
-        <item quantity="other">Speciálnínabídka. Obnovuje se automaticky za %1$s každých %2$d týdnů</item>
+        <item quantity="few">Speciální nabídka. Obnovuje se automaticky za %1$s každé %2$d týdny</item>
+        <item quantity="many">Speciální nabídka. Obnovuje se automaticky za %1$s každých %2$d týdnů</item>
+        <item quantity="other">Speciální nabídka. Obnovuje se automaticky za %1$s každé %2$d týdny</item>
     </plurals>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_discount_renewal_price_message_monthly">
         <item quantity="one">Speciální nabídka. Obnovuje se automaticky za %1$s/měsíc</item>
-        <item quantity="few">Speciálnínabídka. Obnovuje se automaticky za %1$s každé %2$d měsíce</item>
-        <item quantity="many">Speciálnínabídka. Obnovuje se automaticky za %1$s každých %2$d měsíců</item>
-        <item quantity="other">Speciálnínabídka. Obnovuje se automaticky za %1$s každé %2$d měsíců</item>
+        <item quantity="few">Speciální nabídka. Obnovuje se automaticky za %1$s každé %2$d měsíce</item>
+        <item quantity="many">Speciální nabídka. Obnovuje se automaticky za %1$s každých %2$d měsíců</item>
+        <item quantity="other">Speciální nabídka. Obnovuje se automaticky za %1$s každých %2$d měsíců</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
@@ -632,7 +682,7 @@
         <item quantity="one">Speciální nabídka. Obnovuje se automaticky za %1$s/rok</item>
         <item quantity="few">Speciální nabídka. Obnovuje se automaticky za %1$s každé %2$d roky</item>
         <item quantity="many">Speciální nabídka. Obnovuje se automaticky za %1$s každých %2$d let</item>
-        <item quantity="other">Speciální nabídka. Obnovuje se automaticky za %1$s každých %2$d let</item>
+        <item quantity="other">Speciální nabídka. Obnovuje se automaticky za %1$s každé %2$d roky</item>
     </plurals>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
@@ -760,10 +810,10 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_rest_daily">
-        <item quantity="one">then auto renews at %1$s/day</item>
-        <item quantity="few">then auto renews at %1$s every %2$d days</item>
-        <item quantity="many">then auto renews at %1$s every %2$d days</item>
-        <item quantity="other">then auto renews at %1$s every %2$d days</item>
+        <item quantity="one">poté automaticky obnovit za %1$s/den</item>
+        <item quantity="few">poté automaticky obnovit za %1$s každé %2$d dny</item>
+        <item quantity="many">poté automaticky obnovit za %1$s každých %2$d dnů</item>
+        <item quantity="other">poté automaticky obnovit za %1$s každých %2$d dnů</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -771,10 +821,10 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_rest_weekly">
-        <item quantity="one">then auto renews at %1$s/week</item>
-        <item quantity="few">then auto renews at %1$s every %2$d weeks</item>
-        <item quantity="many">then auto renews at %1$s every %2$d weeks</item>
-        <item quantity="other">then auto renews at %1$s every %2$d weeks</item>
+        <item quantity="one">poté automaticky obnovit za %1$s/týden</item>
+        <item quantity="few">poté automaticky obnovit za %1$s každé %2$d týdny</item>
+        <item quantity="many">poté automaticky obnovit za %1$s každých %2$d týdnů</item>
+        <item quantity="other">poté automaticky obnovit za %1$s každých %2$d týdnů</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -782,10 +832,10 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_rest_monthly">
-        <item quantity="one">then auto renews at %1$s/month</item>
-        <item quantity="few">then auto renews at %1$s every %2$d months</item>
-        <item quantity="many">then auto renews at %1$s every %2$d months</item>
-        <item quantity="other">then auto renews at %1$s every %2$d months</item>
+        <item quantity="one">poté automaticky obnovit za %1$s/měsíc</item>
+        <item quantity="few">poté automaticky obnovit za %1$s každé %2$d měsíce</item>
+        <item quantity="many">poté automaticky obnovit za %1$s každých %2$d měsíců</item>
+        <item quantity="other">poté automaticky obnovit za %1$s každých %2$d měsíců</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -793,10 +843,10 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_rest_yearly">
-        <item quantity="one">then auto renews at %1$s/year</item>
-        <item quantity="few">then auto renews at %1$s every %2$d years</item>
-        <item quantity="many">then auto renews at %1$s every %2$d years</item>
-        <item quantity="other">then auto renews at %1$s every %2$d years</item>
+        <item quantity="one">poté automaticky obnovit za %1$s/rok</item>
+        <item quantity="few">poté automaticky obnovit za %1$s každé %2$d roky</item>
+        <item quantity="many">poté automaticky obnovit za %1$s každých %2$d let</item>
+        <item quantity="other">poté automaticky obnovit za %1$s každých %2$d let</item>
     </plurals>
     <!-- Explains renewal cycle when first there's a discount price for several periods
      (e.g. 2 months) and then the subscription renews at full price.
@@ -1021,6 +1071,17 @@
          "Unavailable, Switzerland. Double tap to upgrade"
         -->
     <string name="accessibility_action_upgrade">navýšit</string>
+    <!-- Name of the click action on items that end the current VPN connection, e.g. the option
+         the user is connected with in the TV country menu.
+         Only used by accessibility services.
+        -->
+    <string name="accessibility_action_disconnect">odpojit</string>
+    <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
+         with ways to connect to that country (fastest server, random server, a specific city).
+         Only used by accessibility services, they read it as part of the hint for the long press
+         action.
+        -->
+    <string name="accessibility_action_show_connection_options">zobrazit možnosti připojení</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1492,7 +1553,7 @@
         For INFLECTED languages, translate the following phrase instead:
         "Your physical server location: %1$s.\nYour browsing country: %2$s"
     -->
-    <string name="country_smart_routing_info">Fyzické umístění serverů je %1$s, ale bude to vypadat, že procházení internetu probíhá ze země %2$s.</string>
+    <string name="country_smart_routing_info">Země fyzického umístění serverů je %1$s, ale při vašem procházení se bude zdát, že vaše země je %2$s.</string>
     <!--
         Displayed next to an icon which provides more information if clicked
     -->
@@ -1624,7 +1685,7 @@
     <!-- Important: please note the double % sign after 400. It is displayed as a single % in the app.
          (this doesn\'t apply to other percent sign characters, e.g. ٪)
          %1$s - will have translated learn_more value -->
-    <string name="settings_vpn_accelerator_description">Zvyšte rychlost připojení až o 400%% pomocí technologií zvyšujících výkon. %1$s</string>
+    <string name="settings_vpn_accelerator_description">Zvyšte rychlost připojení až o 400 %% pomocí technologií zvyšujících výkon. %1$s</string>
     <string name="settings_account_settings_title">Nastavení účtu</string>
     <string name="settings_account_change_password">Změnit heslo</string>
     <string name="settings_account_recovery_email">E-mail pro obnovení</string>

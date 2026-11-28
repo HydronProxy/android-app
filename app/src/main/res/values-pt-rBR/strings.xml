@@ -255,6 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">Ligado</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Desligado</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">Indisponível</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">Ligado</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Desligado</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">Ligado</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Desligado</string>
     <string name="custom_dns_item_removed_snackbar">Item removido</string>
     <string name="netshield_free_description">Bloqueia anúncios, rastreadores e malware em sites e aplicativos</string>
     <string name="netshield_what_data_means">Explicação das estatísticas do NetShield</string>
@@ -323,6 +327,38 @@
     <string name="tv_other_servers">Outros servidores</string>
     <string name="tv_server_list">Lista de servidores</string>
     <string name="tv_server_list_action_unavailable">Indisponível</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
+    <string name="tv_vpn_status_unprotected">Sem proteção</string>
+    <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
+    <string name="tv_vpn_status_connecting">Conectando</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
+    <string name="tv_vpn_status_protected">Protegido</string>
+    <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
+    <string name="tv_vpn_status_action_connect_fastest">Connect to fastest</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
+    <string name="tv_country_tile_connected">Conectado</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
+    <string name="tv_country_tile_connecting">Conectando</string>
+    <!-- Status label below a country flag on the TV home screen when all servers in the country are under maintenance. -->
+    <string name="tv_country_tile_maintenance">Manutenção</string>
+    <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
+    <plurals name="tv_country_tile_cities">
+        <item quantity="one">%1$d cidade</item>
+        <item quantity="other">%1$d cidades</item>
+    </plurals>
+    <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
+    <plurals name="tv_country_tile_states">
+        <item quantity="one">%1$d estado</item>
+        <item quantity="other">%1$d estados</item>
+    </plurals>
+    <!-- Title above the grid of all country flags on the TV home screen. -->
+    <string name="tv_countries_grid_all_countries_title">Todos os países</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
+    <string name="tv_country_menu_fastest">Mais rápido</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
+    <string name="tv_country_menu_random">Aleatório</string>
+    <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
+    <string name="tv_country_menu_in_maintenance">Em manutenção</string>
     <string name="notification_subscription_expired_title">Seu plano de assinatura Proton VPN expirou</string>
     <string name="notification_subscription_expired_content">Tivemos que fazer o downgrade do seu plano, mas estamos reconectando você ao servidor mais rápido disponível nesse plano.</string>
     <string name="notification_subscription_expired_no_reconnection_content">Sua assinatura foi rebaixada.</string>
@@ -345,7 +381,7 @@
     <string name="notification_smart_protocol_disabled_title">Smart Protocol está desativado</string>
     <string name="notification_smart_protocol_disabled_content">O Proton VPN detectou que sua rede atual está impedindo a conexão com a VPN. Ativar o Smart Protocol pode ignorar essas limitações.</string>
     <string name="notification_streaming_blocked_title">Streaming não funcionando?</string>
-    <string name="notification_streaming_blocked_text">Many streaming services detect and block connections from free VPN servers. Upgrade to Proton VPN Plus to bypass these blocks</string>
+    <string name="notification_streaming_blocked_text">Muitos serviços de streaming detectam e bloqueiam conexões de servidores VPN gratuitos. Atualize para o Proton VPN Plus para ignorar esses blocos</string>
     <string name="upsell_advanced_features">Recursos avançados: NetShield, Secure Core, Tor, P2P</string>
     <string name="upsell_streaming_services">Acesse serviços de streaming (Netflix, Disney+, etc) em qualquer lugar do mundo</string>
     <!-- Number of servers available in the service.
@@ -355,7 +391,7 @@
          Example: 1364 servers, 55 countries -->
     <plurals name="upsell_many_servers">
         <item quantity="one">%1$d servidor</item>
-        <item quantity="other">%1$d servidor</item>
+        <item quantity="other">%1$d servidores</item>
     </plurals>
     <!-- Number of countries available in the service.
          This phrase will be combined with "upsell_many_countries" to form:<upsell_many_servers>, <upsell_many_countries>.
@@ -364,7 +400,7 @@
          Example: 1364 servers, 55 countries -->
     <plurals name="upsell_many_countries">
         <item quantity="one">%1$d país</item>
-        <item quantity="other">%1$d país</item>
+        <item quantity="other">%1$d países</item>
     </plurals>
     <string name="upsell_upgrade_again">Faça o upgrade novamente para aproveitar todos os recursos:</string>
     <!-- Number of servers inserted as %1$s in the "upgrade_plus_countries_title_new".
@@ -455,7 +491,7 @@
     <string name="upsell_panel_netshield_benefit_load_speed">Carregamento de página mais rápido </string>
     <string name="upsell_panel_onboarding_title">Obtenha mais com o VPN Plus</string>
     <string name="upsell_panel_p2p_title">Downloads em velocidade máxima</string>
-    <string name="upsell_panel_p2p_description">Servers built for file sharing, with your usual torrent client.</string>
+    <string name="upsell_panel_p2p_description">Servidores criados para compartilhamento de arquivos, com seu cliente de torrent habitual.</string>
     <string name="upsell_panel_p2p_benefit_p2p">Compartilhamento de arquivos P2P</string>
     <string name="upsell_panel_profiles_title">Streaming, jogos, trabalho: um perfil para cada um</string>
     <string name="upsell_panel_profiles_description">Configure suas conexões do jeito que você quiser e, depois, reconecte-se a qualquer uma delas com um único toque.</string>
@@ -484,7 +520,7 @@
     <string name="upsell_panel_streaming_block_title">Fazer upgrade para contornar bloqueios de VPN</string>
     <string name="upsell_panel_streaming_block_description">Os servidores VPN Plus permitem que você assista aos seus filmes e programas de TV favoritos de todo o mundo.</string>
     <string name="upsell_panel_tor_title">Sites Onion, sem necessidade do Navegador Tor</string>
-    <string name="upsell_panel_tor_description">Reach .onion sites in the browser you already use.</string>
+    <string name="upsell_panel_tor_description">Alcance, sites .onion no navegador que você já usa.</string>
     <string name="upsell_panel_tor_benefit_tor">Tor sobre VPN</string>
     <string name="upsell_card_countries_title">Cobertura global</string>
     <!-- Parameters:
@@ -538,6 +574,16 @@
     <string name="upsell_tv_customization_title">Obtenha personalizações avançadas de VPN com o Plus</string>
     <string name="upsell_tv_customization_description"><![CDATA[Desbloqueie <b>conexões LAN</b>, <b>DNS personalizado</b> e mais recursos VPN avançados.]]></string>
     <string name="upsell_tv_fallback_description">Vá para o site do Proton VPN para fazer upgrade do seu plano.</string>
+    <!-- Displayed below a QR code and above a URL represented by the QR code. -->
+    <string name="upsell_tv_non_iap_scan_code">Escaneie o código ou visite:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
+    <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Acesse seu servidor de mídia e seus dispositivos domésticos</string>
+    <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Seu plano foi rebaixado para o Proton Free, e estamos reconectando-o ao servidor gratuito mais rápido.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Talvez mais tarde</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">Você conseguirá acessar os recursos premium novamente após estes serem pagos. Por enquanto, estamos reconectando ao servidor mais rápido disponível no plano gratuito.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -680,7 +726,7 @@
      %1$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_for_weeks">
         <item quantity="one">na primeira semana</item>
-        <item quantity="other">nos primeiros %1$d semanas</item>
+        <item quantity="other">nas primeiras %1$d semanas</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -947,6 +993,17 @@
          "Unavailable, Switzerland. Double tap to upgrade"
         -->
     <string name="accessibility_action_upgrade">fazer upgrade</string>
+    <!-- Name of the click action on items that end the current VPN connection, e.g. the option
+         the user is connected with in the TV country menu.
+         Only used by accessibility services.
+        -->
+    <string name="accessibility_action_disconnect">desconectar</string>
+    <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
+         with ways to connect to that country (fastest server, random server, a specific city).
+         Only used by accessibility services, they read it as part of the hint for the long press
+         action.
+        -->
+    <string name="accessibility_action_show_connection_options">mostrar opções da conexão</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1408,7 +1465,7 @@
     <string name="connection_feature_smart_routing_title">Smart Routing</string>
     <string name="connection_feature_smart_routing_description">Conecta você ao país destinatário através de servidores localizados fisicamente em outro lugar.</string>
     <!-- Placeholder will be replaced by a list of country names separated by commas, e.g, Connects you to your destination country through servers physically located elsewhere: Canada, Mexico, United States.  -->
-    <string name="connection_feature_smart_routing_description_with_countries">Conecta você ao país destinatário através de servidores fisicamente localizados em outro lugar: %1$s.</string>
+    <string name="connection_feature_smart_routing_description_with_countries">Conecta você ao seu país de destino através de servidores fisicamente localizados em outros lugares: %1$s.</string>
     <!--
         %1$s - physical server location country
         %2$s - destination country

@@ -47,7 +47,7 @@
     <string name="quickConnect">Hızlı bağlan</string>
     <!-- Displays a percentage value. Please use %% sign for %.
          Example value: "70%" -->
-    <string name="serverLoad">%1$s[%1$s]</string>
+    <string name="serverLoad">%%%1$s</string>
     <string name="cancel">İptal</string>
     <string name="close">Kapat</string>
     <string name="dialogContinue">İlerle</string>
@@ -123,7 +123,7 @@
     <string name="noNotificationPermissionGrantTitle">Yakalanmayın…</string>
     <string name="noNotificationPermissionGrantDescription">Bağlantı durumunuzdaki değişikliklerle ilgili uyarılar almak için bildirimleri açın.</string>
     <string name="noNotificationPermissionGrantNowTitle">Bildirimleri aç</string>
-    <string name="error_prepare_vpn_description"><![CDATA[Proton VPN tarafından bir VPN bağlantısı kurulmasını engellediğinden, lütfen Android VPN ayarlarından, tüm diğer VPN uygulamaları için her zaman açık seçeneğini kapatın. VPN izinleri isteyen bir pencere görürseniz VPN izinlerini verin. Çakışmaları önlemek için diğer VPN uygulamalarının kaldırılması da gerekebilir. Ardından yeniden deneyin. <a href="%1$s">Ayrıntılı bilgi alın</a>]]></string>
+    <string name="error_prepare_vpn_description"><![CDATA[Proton VPN tarafından bir VPN bağlantısı kurulmasını engellediğinden, lütfen Android VPN ayarlarından, tüm diğer VPN uygulamaları için hep açık seçeneğini kapatın. VPN izinleri isteyen bir pencere görürseniz VPN izinlerini verin. Çakışmaları önlemek için diğer VPN uygulamalarının kaldırılması da gerekebilir. Ardından yeniden deneyin. <a href="%1$s">Ayrıntılı bilgi alın</a>]]></string>
     <string name="error_prepare_vpn_settings">Android VPN ayarlarına git</string>
     <string name="error_prepare_vpn_title">Hata: VPN izni sorunu</string>
     <string name="error_server_not_set">Sunucu artık kullanılamıyor</string>
@@ -149,7 +149,7 @@
     <string name="settingsIncludedAppsEmpty">VPN trafiğine katılacak uygulamaları ekleyin.</string>
     <string name="settingsExcludedAppsSelectedHeader">Katılmayacak uygulamalar (%1$d)</string>
     <string name="settingsIncludedAppsSelectedHeader">Katılacak uygulamalar (%1$d)</string>
-    <string name="settingsSplitTunnelingAvailableRegularHeader">Tüm diğer normal ugulamalar (%1$d)</string>
+    <string name="settingsSplitTunnelingAvailableRegularHeader">Tüm diğer normal uygulamalar (%1$d)</string>
     <string name="settingsSplitTunnelingAvailableSystemHeader">Tüm diğer sistem uygulamaları (%1$d)</string>
     <string name="settingsSplitTunnelingAvailableHeader">Tüm diğer uygulamalar (%1$d)</string>
     <string name="settingsExcludedAppsLoadSystemAppsButton">Sistem uygulamalarını görüntüle</string>
@@ -255,6 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">Açık</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Kapalı</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">Kullanılamıyor</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">Açık</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Kapalı</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">Açık</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Kapalı</string>
     <string name="custom_dns_item_removed_snackbar">Öge silindi</string>
     <string name="netshield_free_description">Siteler ile uygulamalarda bulunabilecek reklamları, izleyicileri ve kötü amaçlı yazılımları engelleyin</string>
     <string name="netshield_what_data_means">NetShield istatistiklerinin açıklaması</string>
@@ -316,13 +320,45 @@
          Please note the double % sign after the placeholder. It is displayed as a single % sign in the app.
 
          Example: 76% server load -->
-    <string name="tv_server_list_load">Sunucu yükü %1$s[%1$s]</string>
+    <string name="tv_server_list_load">Sunucu yükü %%%1$s</string>
     <string name="tv_recently_used_servers">Son kullanılan sunucular</string>
     <string name="tv_available_servers">Kullanılabilecek sunucular</string>
     <string name="tv_locked_servers">Kilitli sunucular</string>
     <string name="tv_other_servers">Diğer sunucular</string>
     <string name="tv_server_list">Sunucu listesi</string>
     <string name="tv_server_list_action_unavailable">Kullanılamıyor</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
+    <string name="tv_vpn_status_unprotected">Korunmuyor</string>
+    <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
+    <string name="tv_vpn_status_connecting">Bağlantı kuruluyor</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
+    <string name="tv_vpn_status_protected">Korunuyor</string>
+    <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
+    <string name="tv_vpn_status_action_connect_fastest">En hızlısına bağlan</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
+    <string name="tv_country_tile_connected">Bağlı</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
+    <string name="tv_country_tile_connecting">Bağlanıyor</string>
+    <!-- Status label below a country flag on the TV home screen when all servers in the country are under maintenance. -->
+    <string name="tv_country_tile_maintenance">Bakım yapılıyor</string>
+    <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
+    <plurals name="tv_country_tile_cities">
+        <item quantity="one">%1$d il</item>
+        <item quantity="other">%1$d il</item>
+    </plurals>
+    <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
+    <plurals name="tv_country_tile_states">
+        <item quantity="one">%1$d eyalet</item>
+        <item quantity="other">%1$d eyalet</item>
+    </plurals>
+    <!-- Title above the grid of all country flags on the TV home screen. -->
+    <string name="tv_countries_grid_all_countries_title">Tüm ülkeler</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
+    <string name="tv_country_menu_fastest">En hızlı</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
+    <string name="tv_country_menu_random">Rastgele</string>
+    <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
+    <string name="tv_country_menu_in_maintenance">Bakım yapılıyor</string>
     <string name="notification_subscription_expired_title">Proton VPN abonelik tarifenizin geçerlilik süresi dolmuş</string>
     <string name="notification_subscription_expired_content">Tarifenizi düşürmek zorunda kaldık. Bağlantınızı bu tarifedeki en hızlı sunucuya geçiriyoruz.</string>
     <string name="notification_subscription_expired_no_reconnection_content">Abonelik tarifeniz düşürüldü.</string>
@@ -354,8 +390,8 @@
 
          Example: 1364 servers, 55 countries -->
     <plurals name="upsell_many_servers">
-        <item quantity="one">%1$d sunucuya</item>
-        <item quantity="other">%1$d sunucuya</item>
+        <item quantity="one">%1$d sunucu</item>
+        <item quantity="other">%1$d sunucu</item>
     </plurals>
     <!-- Number of countries available in the service.
          This phrase will be combined with "upsell_many_countries" to form:<upsell_many_servers>, <upsell_many_countries>.
@@ -442,7 +478,7 @@
         For inflicted languages translate the following phrase instead:
         Get VPN Plus to access: %1$s
         -->
-    <string name="upsell_panel_country_title">VPN Plus ile %1$s erişimi sağlayın</string>
+    <string name="upsell_panel_country_title">VPN Plus ile %1$s erişimi edinin</string>
     <string name="upsell_panel_countries_title">VPN Plus ile tüm ülkelere erişin</string>
     <string name="upsell_panel_country_benefit_speed">Yüksek hızlı sunucular</string>
     <string name="upsell_panel_country_benefit_shows">Yalnızca yurt dışında yayınlanan dizileri izleyin</string>
@@ -538,6 +574,16 @@
     <string name="upsell_tv_customization_title">Plus tarifesi ile gelişmiş VPN özelleştirmeleri edinin</string>
     <string name="upsell_tv_customization_description"><![CDATA[<b>Yerel ağ bağlantıları</b>, <b>Özel DNS</b> ve diğer gelişmiş VPN özelliklerine erişin.]]></string>
     <string name="upsell_tv_fallback_description">Tarifenizi yükseltmek için Proton VPN sitesine gidin.</string>
+    <!-- Displayed below a QR code and above a URL represented by the QR code. -->
+    <string name="upsell_tv_non_iap_scan_code">Kodu tarayın ya da şu adrese gidin:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">Yayın akışı izleme ve oyun için yüksek hızlı sunucular</string>
+    <string name="upsell_tv_non_iap_netshield_title">Televizyonunuzu kötü amaçlı yazılımlardan koruyun</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Televizyonunuzda açtığınız sitelerde daha az reklam görün</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Medya sunucunuza ve ev aygıtlarınıza erişin</string>
+    <string name="upsell_tv_non_iap_customization_description">Yerel ağ bağlantılarına izin verin ve özel bir DNS ayarlayın.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Aboneliğiniz Proton Free tarifesine düşürüldü ve sizi yeniden en hızlı Free sunucusuna bağlıyoruz.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Belki daha sonra</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">Bunları ödedikten sonra ücretli özelliklere yeniden erişebilirsiniz. Şimdilik bağlantınızı, var olan en hızlı Free tarife sunucusuna geçiriyoruz.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -578,57 +624,57 @@
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of days -->
     <plurals name="payment_discount_renewal_price_message_daily">
-        <item quantity="one">Özel teklif. Günlük %1$s karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">Özel teklif. Her %2$d günde bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">Özel teklif. Günlük %1$s tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">Özel teklif. %2$d günde bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_discount_renewal_price_message_weekly">
-        <item quantity="one">Özel teklif. Haftalık %1$s karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">Özel teklif. Her %2$d haftada bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">Özel teklif. Haftalık %1$s tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">Özel teklif. Her %2$d haftada bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_discount_renewal_price_message_monthly">
-        <item quantity="one">Özel teklif. Aylık %1$s karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">Özel teklif. Her %2$d ayda bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">Özel teklif. Aylık %1$s tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">Özel teklif. Her %2$d ayda bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_discount_renewal_price_message_yearly">
-        <item quantity="one">Özel teklif. Yıllık %1$s karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">Özel teklif. Her %2$d yılda bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">Özel teklif. Yıllık %1$s tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">Özel teklif. Her %2$d yılda bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of days -->
     <plurals name="payment_renewal_price_message_daily">
-        <item quantity="one">Abonelik günlük %1$s karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">Abonelik %2$d günde bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">Abonelik günlük %1$s tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">Abonelik %2$d günde bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_renewal_price_message_weekly">
-        <item quantity="one">Abonelik haftalık %1$s karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">Abonelik %2$d haftada bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">Abonelik haftalık %1$s tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">Abonelik %2$d haftada bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_renewal_price_message_monthly">
-        <item quantity="one">Abonelik aylık %1$s karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">Abonelik %2$d ayda bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">Abonelik %1$s/ay tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">Abonelik %2$d ayda bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_renewal_price_message_yearly">
-        <item quantity="one">Abonelik yıllık %1$s karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">Abonelik %2$d yılda bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">Abonelik %1$s/yıl tutar ile otomatik yenilenir</item>
+        <item quantity="other">Abonelik %2$d yılda bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -637,7 +683,7 @@
      %2$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_daily">
         <item quantity="one">%1$s/gün</item>
-        <item quantity="other">her %2$d günde bir %1$s</item>
+        <item quantity="other">%2$d günde bir %1$s</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -646,7 +692,7 @@
      %2$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_weekly">
         <item quantity="one">%1$s/hafta</item>
-        <item quantity="other">her %2$d haftada bir %1$s</item>
+        <item quantity="other">%2$d haftada bir %1$s</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -655,7 +701,7 @@
      %2$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_monthly">
         <item quantity="one">%1$s/ay</item>
-        <item quantity="other">her %2$d ayda bir %1$s</item>
+        <item quantity="other">%2$d ayda bir %1$s</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -664,7 +710,7 @@
      %2$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_yearly">
         <item quantity="one">%1$s/yıl</item>
-        <item quantity="other">her %2$d yılda bir %1$s</item>
+        <item quantity="other">%2$d yılda bir %1$s</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -704,8 +750,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_rest_daily">
-        <item quantity="one">ardından %1$s/gün karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">ardından her %2$d günde bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">ardından %1$s/gün tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">ardından %2$d günde bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -713,8 +759,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_rest_weekly">
-        <item quantity="one">ardından %1$s/hafta karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">ardından her %2$d haftada bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">ardından %1$s/hafta tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">ardından %2$d haftada bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -722,8 +768,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_rest_monthly">
-        <item quantity="one">ardından %1$s/ay karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">ardından her %2$d ayda bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">ardından %1$s/ay tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">ardından %2$d ayda bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -731,8 +777,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_rest_yearly">
-        <item quantity="one">ardından %1$s/yıl karşılığında otomatik olarak yenilenir</item>
-        <item quantity="other">ardından her %2$d yılda bir %1$s karşılığında otomatik olarak yenilenir</item>
+        <item quantity="one">ardından %1$s/yıl tutar ile otomatik olarak yenilenir</item>
+        <item quantity="other">ardından %2$d yılda bir %1$s tutar ile otomatik olarak yenilenir</item>
     </plurals>
     <!-- Explains renewal cycle when first there's a discount price for several periods
      (e.g. 2 months) and then the subscription renews at full price.
@@ -947,6 +993,17 @@
          "Unavailable, Switzerland. Double tap to upgrade"
         -->
     <string name="accessibility_action_upgrade">yükselt</string>
+    <!-- Name of the click action on items that end the current VPN connection, e.g. the option
+         the user is connected with in the TV country menu.
+         Only used by accessibility services.
+        -->
+    <string name="accessibility_action_disconnect">bağlantıyı kes</string>
+    <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
+         with ways to connect to that country (fastest server, random server, a specific city).
+         Only used by accessibility services, they read it as part of the hint for the long press
+         action.
+        -->
+    <string name="accessibility_action_show_connection_options">bağlantı seçeneklerini görüntüle</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1283,7 +1340,7 @@
     <!-- Content description for server load indicator. Used by accessibility services only.
          Note: the trailing \'%\' sign needs to be doubled
          (this doesn\'t apply to other percent sign characters, e.g. ٪). -->
-    <string name="country_filter_server_load_content_description">Yük: %1$s[%1$s]</string>
+    <string name="country_filter_server_load_content_description">Yük: %%%1$s</string>
     <!-- tag(Redesign_2023)
          Indicates that VPN is connected and network is protected
     -->
@@ -1526,7 +1583,7 @@
     <!-- Important: please note the double % sign after 400. It is displayed as a single % in the app.
          (this doesn\'t apply to other percent sign characters, e.g. ٪)
          %1$s - will have translated learn_more value -->
-    <string name="settings_vpn_accelerator_description">Başarımı artırıcı teknolojilerle bağlantı hızınızı %%400 oranına kadar artırın. %1$s</string>
+    <string name="settings_vpn_accelerator_description">Başarım artırıcı teknolojilerle bağlantı hızınızı %% 400 oranına kadar artırın. %1$s</string>
     <string name="settings_account_settings_title">Hesap ayarları</string>
     <string name="settings_account_change_password">Parolayı değiştir</string>
     <string name="settings_account_recovery_email">Kurtarma e-postası adresi</string>

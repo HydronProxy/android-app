@@ -47,7 +47,7 @@
     <string name="quickConnect">Snabbanslut</string>
     <!-- Displays a percentage value. Please use %% sign for %.
          Example value: "70%" -->
-    <string name="serverLoad">%1$s %%</string>
+    <string name="serverLoad">%1$s%%</string>
     <string name="cancel">Avbryt</string>
     <string name="close">Stäng</string>
     <string name="dialogContinue">Fortsätt</string>
@@ -255,6 +255,10 @@
     <string name="custom_dns_state_on" comment="Describes state, not action">På</string>
     <string name="custom_dns_state_off" comment="Describes state, not action">Av</string>
     <string name="custom_dns_state_unavailable" comment="Describes state, not action">Otillgänglig</string>
+    <string name="auto_connect_state_on" comment="Describes state, not action">På</string>
+    <string name="auto_connect_state_off" comment="Describes state, not action">Av</string>
+    <string name="ipv6_state_on" comment="Describes state, not action">På</string>
+    <string name="ipv6_state_off" comment="Describes state, not action">Av</string>
     <string name="custom_dns_item_removed_snackbar">Objekt borttaget</string>
     <string name="netshield_free_description">Blockera annonser, spårare och skadlig kod på webbplatser och appar</string>
     <string name="netshield_what_data_means">Förklaring av NetShield-statistik</string>
@@ -323,6 +327,38 @@
     <string name="tv_other_servers">Andra servrar</string>
     <string name="tv_server_list">Serverlista</string>
     <string name="tv_server_list_action_unavailable">Inte tillgänglig</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is not connected. -->
+    <string name="tv_vpn_status_unprotected">Oskyddad</string>
+    <!-- VPN status shown at the top of the TV home screen while the VPN is connecting. -->
+    <string name="tv_vpn_status_connecting">Ansluter</string>
+    <!-- VPN status shown at the top of the TV home screen when the VPN is connected. -->
+    <string name="tv_vpn_status_protected">Skyddad</string>
+    <!-- Button below the VPN status on the TV home screen, shown when the VPN is not connected. Connects to the fastest server. -->
+    <string name="tv_vpn_status_action_connect_fastest">Anslut till snabbast</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connected to that country. -->
+    <string name="tv_country_tile_connected">Ansluten</string>
+    <!-- Status label below a country flag on the TV home screen while the VPN is connecting to that country. -->
+    <string name="tv_country_tile_connecting">Ansluter</string>
+    <!-- Status label below a country flag on the TV home screen when all servers in the country are under maintenance. -->
+    <string name="tv_country_tile_maintenance">Underhåll</string>
+    <!-- Label below a focused country flag on the TV home screen, the number of cities with servers in that country. -->
+    <plurals name="tv_country_tile_cities">
+        <item quantity="one">%1$d city</item>
+        <item quantity="other">%1$d cities</item>
+    </plurals>
+    <!-- Label below a focused country flag on the TV home screen, the number of states with servers in that country (e.g. in the US). -->
+    <plurals name="tv_country_tile_states">
+        <item quantity="one">%1$d delstat</item>
+        <item quantity="other">%1$d delstater</item>
+    </plurals>
+    <!-- Title above the grid of all country flags on the TV home screen. -->
+    <string name="tv_countries_grid_all_countries_title">Alla länder</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
+    <string name="tv_country_menu_fastest">Snabbast</string>
+    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
+    <string name="tv_country_menu_random">Slumpmässig</string>
+    <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
+    <string name="tv_country_menu_in_maintenance">In maintenance</string>
     <string name="notification_subscription_expired_title">Din Proton VPN-prenumerationspaket har löpt ut</string>
     <string name="notification_subscription_expired_content">Vi var tvungna att nedgradera ditt paket, men vi återansluter dig till den snabbaste servern som finns tillgänglig på det paketet.</string>
     <string name="notification_subscription_expired_no_reconnection_content">Din prenumeration har nedgraderats.</string>
@@ -538,6 +574,16 @@
     <string name="upsell_tv_customization_title">Få avancerade VPN-anpassningar med Plus</string>
     <string name="upsell_tv_customization_description"><![CDATA[Lås upp <b>LAN-anslutningar</b>, <b>anpassad DNS</b> och mer avancerade VPN-funktioner.]]></string>
     <string name="upsell_tv_fallback_description">Gå till Proton VPN-webbplatsen för att uppgradera ditt paket.</string>
+    <!-- Displayed below a QR code and above a URL represented by the QR code. -->
+    <string name="upsell_tv_non_iap_scan_code">Skanna koden eller besök:</string>
+    <string name="upsell_tv_non_iap_country_benefit_speed">High-speed servers for streaming and gaming</string>
+    <string name="upsell_tv_non_iap_netshield_title">Keep malware off your TV</string>
+    <string name="upsell_tv_non_iap_netshield_benefit_ads">Fewer ads on the websites you open on your TV</string>
+    <string name="upsell_tv_non_iap_benefit_lan">Reach your media server and home devices</string>
+    <string name="upsell_tv_non_iap_customization_description">Allow LAN connections and set a custom DNS.</string>
+    <string name="upsell_tv_non_iap_subscription_expired_description">Your plan has been downgraded to Proton Free, and we’re reconnecting you to the fastest free server.</string>
+    <string name="upsell_tv_non_iap_maybe_later">Kanske senare</string>
+    <string name="upsell_tv_non_iap_payment_pending_description">You will be able to access premium features again after these are paid. For now, we are reconnecting to the fastest Free plan server available.</string>
     <!-- Format for price per period of time.
         %1$s - replaced with price and currency (e.g. "$100")
         %2$s - replaced with time period, one of payment_price_per_ (e.g. "month", "week")
@@ -620,14 +666,14 @@
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of months -->
     <plurals name="payment_renewal_price_message_monthly">
-        <item quantity="one">Subscription auto renews at %1$s/month</item>
+        <item quantity="one">Prenumerationen autoförnyas med %1$s/månad</item>
         <item quantity="other">Subscription auto renews at %1$s every %2$d months</item>
     </plurals>
     <!-- Parameters:
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of years -->
     <plurals name="payment_renewal_price_message_yearly">
-        <item quantity="one">Subscription auto renews at %1$s/year</item>
+        <item quantity="one">Prenumerationen autoförnyas med %1$s/år</item>
         <item quantity="other">Subscription auto renews at %1$s every %2$d years</item>
     </plurals>
     <!--
@@ -645,8 +691,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of weeks -->
     <plurals name="payment_multi_renewal_discount_weekly">
-        <item quantity="one">%1$s/week</item>
-        <item quantity="other">%1$s every %2$d weeks</item>
+        <item quantity="one">%1$s/vecka</item>
+        <item quantity="other">%1$s var %2$d:e vecka</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -654,8 +700,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_monthly">
-        <item quantity="one">%1$s/month</item>
-        <item quantity="other">%1$s every %2$d months</item>
+        <item quantity="one">%1$s/månad</item>
+        <item quantity="other">%1$s var %2$d:e månad</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -663,8 +709,8 @@
      %1$s - replaced with price (e.g. "CHF 100")
      %2$d - replaced with number of days -->
     <plurals name="payment_multi_renewal_discount_yearly">
-        <item quantity="one">%1$s/year</item>
-        <item quantity="other">%1$s every %2$d years</item>
+        <item quantity="one">%1$s/år</item>
+        <item quantity="other">%1$s vart %2$d:e år</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -687,7 +733,7 @@
      Parameters:
      %1$d - replaced with number of months -->
     <plurals name="payment_multi_renewal_discount_for_months">
-        <item quantity="one">for the first month</item>
+        <item quantity="one">för första månaden</item>
         <item quantity="other">for the first %1$d months</item>
     </plurals>
     <!--
@@ -696,7 +742,7 @@
      %1$d - replaced with number of years -->
     <plurals name="payment_multi_renewal_discount_for_years">
         <item quantity="one">för första året</item>
-        <item quantity="other">för första %1$d åren</item>
+        <item quantity="other">for the first %1$d years</item>
     </plurals>
     <!--
      See payment_multi_renewal_template for explanation.
@@ -947,6 +993,17 @@
          "Unavailable, Switzerland. Double tap to upgrade"
         -->
     <string name="accessibility_action_upgrade">uppgradera</string>
+    <!-- Name of the click action on items that end the current VPN connection, e.g. the option
+         the user is connected with in the TV country menu.
+         Only used by accessibility services.
+        -->
+    <string name="accessibility_action_disconnect">koppla från</string>
+    <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
+         with ways to connect to that country (fastest server, random server, a specific city).
+         Only used by accessibility services, they read it as part of the hint for the long press
+         action.
+        -->
+    <string name="accessibility_action_show_connection_options">show connection options</string>
     <!-- tag(Redesign_2023)
      Text added to clickable elements that initiate a search.
      Only used by accessibility services.
@@ -1092,7 +1149,7 @@
          Example, if there are 5 countries to select from the text will be:
          Auto selected from [flags]+2
          -->
-    <string name="connection_info_auto_selected_free_countries_more">Automatiskt vald från [flags]+%1$d</string>
+    <string name="connection_info_auto_selected_free_countries_more">Autovald från [flags]+%1$d</string>
     <!-- tag(Redesign_2023)
          Accessibility label describing a connection to a free server that is automatically selected
          from one in several countries. Placed directly below fastest_free_server.
@@ -1100,8 +1157,8 @@
          $1%d - replaced with number of countries.
          -->
     <plurals name="connection_info_accessibility_auto_selected_free_countries">
-        <item quantity="one">Automatiskt valt från %1$d land</item>
-        <item quantity="other">Automatiskt valt från %1$d länder</item>
+        <item quantity="one">Autovald från %1$d land</item>
+        <item quantity="other">Autovald från %1$d länder</item>
     </plurals>
     <string name="connection_info_auto_selected_free_countries_plain">Automatiskt valt från gratisländer.</string>
     <!-- tag(Redesign_2023)

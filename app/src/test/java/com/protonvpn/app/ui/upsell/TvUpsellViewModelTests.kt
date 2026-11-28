@@ -22,6 +22,8 @@ package com.protonvpn.app.ui.upsell
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.protonvpn.android.R
+import com.protonvpn.android.redesign.CountryId
+import com.protonvpn.android.tv.upsell.FakeIsTvNonIapScreenDisabled
 import com.protonvpn.android.tv.upsell.TvUpsellContent
 import com.protonvpn.android.tv.upsell.TvUpsellViewModel
 import com.protonvpn.android.ui.home.ServerListUpdaterPrefs
@@ -43,6 +45,7 @@ import kotlin.test.assertEquals
 class TvUpsellViewModelTests {
 
     private lateinit var serverListUpdaterPrefs: ServerListUpdaterPrefs
+    private lateinit var isTvNonIapScreenDisabled: FakeIsTvNonIapScreenDisabled
 
     private lateinit var testScope: TestScope
 
@@ -57,6 +60,7 @@ class TvUpsellViewModelTests {
         serverListUpdaterPrefs = ServerListUpdaterPrefs(
             prefsProvider = MockSharedPreferencesProvider(),
         )
+        isTvNonIapScreenDisabled = FakeIsTvNonIapScreenDisabled(false)
     }
 
     @After
@@ -70,7 +74,14 @@ class TvUpsellViewModelTests {
         serverListUpdaterPrefs.vpnServerCount = 15_187
 
         listOf(
-            TvUpsellContent.AllCountries to TvUpsellViewModel.ViewState(
+            TvUpsellContent.Country(null) to TvUpsellViewModel.ViewState(
+                imageResId = R.drawable.worldwide_coverage_tv,
+                titleResId = R.string.upsell_tv_all_countries_title,
+                descriptionResId = R.string.upsell_tv_all_countries_description,
+                descriptionArgs = { _ -> arrayOf("15187", "127") },
+            ),
+            // The IAP screen uses the generic text even for a specific country.
+            TvUpsellContent.Country(CountryId("CH")) to TvUpsellViewModel.ViewState(
                 imageResId = R.drawable.worldwide_coverage_tv,
                 titleResId = R.string.upsell_tv_all_countries_title,
                 descriptionResId = R.string.upsell_tv_all_countries_description,
@@ -96,6 +107,16 @@ class TvUpsellViewModelTests {
                 titleResId = R.string.upsell_tv_split_tunneling_title,
                 descriptionResId = R.string.upsell_tv_split_tunneling_description,
             ),
+            TvUpsellContent.SubscriptionExpired to TvUpsellViewModel.ViewState(
+                imageResId = R.drawable.upsell_tv_subscription_expired,
+                titleResId = R.string.upsell_tv_subscription_expired_title,
+                descriptionResId = R.string.upsell_tv_subscription_expired_description,
+            ),
+            TvUpsellContent.PaymentPending to TvUpsellViewModel.ViewState(
+                imageResId = R.drawable.upsell_tv_subscription_expired,
+                titleResId = R.string.notification_delinquent_title,
+                descriptionResId = R.string.notification_delinquent_content,
+            ),
         ).forEach { (upsellContent, expectedViewState) ->
             val viewModel = createViewModel(upsellContent = upsellContent)
 
@@ -111,6 +132,18 @@ class TvUpsellViewModelTests {
         }
     }
 
+    @Test
+    fun `GIVEN non-IAP screen kill-switch WHEN observing THEN non-IAP screen enabled state is emitted`() = testScope.runTest {
+        val viewModel = createViewModel(upsellContent = TvUpsellContent.NetShield)
+
+        viewModel.isNonIapScreenEnabled.test {
+            assertEquals(true, awaitItem())
+
+            isTvNonIapScreenDisabled.setEnabled(true)
+            assertEquals(false, awaitItem())
+        }
+    }
+
     private fun createViewModel(upsellContent: TvUpsellContent): TvUpsellViewModel {
         val savedStateHandle = SavedStateHandle().apply {
             this["paid_feature_key"] = upsellContent
@@ -119,6 +152,7 @@ class TvUpsellViewModelTests {
         return TvUpsellViewModel(
             savedStateHandle = savedStateHandle,
             serverListUpdaterPrefs = serverListUpdaterPrefs,
+            isTvNonIapScreenDisabled = isTvNonIapScreenDisabled,
         )
     }
 
