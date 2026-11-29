@@ -21,7 +21,6 @@ package com.protonvpn.android.utils
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.TrafficStats
 import android.os.PowerManager
 import androidx.core.content.getSystemService
 import com.protonvpn.android.bus.TrafficUpdate
@@ -33,6 +32,7 @@ import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.utils.AndroidUtils.registerBroadcastReceiver
 import com.protonvpn.android.vpn.VpnState
 import com.protonvpn.android.vpn.VpnStateMonitor
+import com.protonvpn.android.vpn.wireguard.WireguardBackend
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +54,8 @@ class TrafficMonitor @Inject constructor(
     @ElapsedRealtimeClock private val monotonicClock: () -> Long,
     @WallClock private val wallClock: () -> Long,
     private val vpnStateMonitor: VpnStateMonitor,
+    // Lazy to break a dependency cycle.
+    private val wireguardBackend: dagger.Lazy<WireguardBackend>,
 ) {
     companion object {
         const val TRAFFIC_HISTORY_LENGTH_S = 31L
@@ -113,10 +115,11 @@ class TrafficMonitor @Inject constructor(
         }
     }
 
-    private fun resetSession() {
+    private suspend fun resetSession() {
+        val traffic = wireguardBackend.get().getTraffic()
         lastMonotonicTimestamp = monotonicClock()
-        lastTotalDownload = TrafficStats.getTotalRxBytes()
-        lastTotalUpload = TrafficStats.getTotalTxBytes()
+        lastTotalDownload = traffic.totalRx
+        lastTotalUpload = traffic.totalTx
 
         sessionDownloaded = 0L
         sessionUploaded = 0L
@@ -154,8 +157,10 @@ class TrafficMonitor @Inject constructor(
                     // It can also happen in some integration tests with test clock.
                     if (elapsedSeconds > 0.0f) {
 
-                        val totalDownload = TrafficStats.getTotalRxBytes()
-                        val totalUpload = TrafficStats.getTotalTxBytes()
+                        // Read from WireGuard, because TrafficStats double counts the loopback hop to proxy clients.
+                        val traffic = wireguardBackend.get().getTraffic()
+                        val totalDownload = traffic.totalRx
+                        val totalUpload = traffic.totalTx
                         val downloaded = (totalDownload - lastTotalDownload).coerceAtLeast(0)
                         val uploaded = (totalUpload - lastTotalUpload).coerceAtLeast(0)
                         val downloadSpeed = (downloaded / elapsedSeconds).roundToLong()

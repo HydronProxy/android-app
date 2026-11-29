@@ -75,6 +75,9 @@ enum class ServerNameStrategy(val value: Int) {
     ServerNameTop(1),
 }
 
+// Bytes through all tunnels since the app started, so they keep growing across reconnects.
+data class TunnelTraffic(val totalRx: Long, val totalTx: Long)
+
 @Singleton
 class WireguardBackend @Inject constructor(
     @ApplicationContext val context: Context,
@@ -108,6 +111,8 @@ class WireguardBackend @Inject constructor(
         config = null,
         state = Tunnel.State.DOWN
     )
+    // Saved before each setState resets the tunnel's counters, only used on wireGuardIo.
+    private var closedTunnelsTraffic = TunnelTraffic(0, 0)
 
     init {
         localProxyState.vpnProtocolState = internalVpnProtocolState
@@ -158,6 +163,7 @@ class WireguardBackend @Inject constructor(
                 if (serverNameTopStrategyEnabled()) ServerNameStrategy.ServerNameTop
                 else ServerNameStrategy.ServerNameRandom
             withContext(wireGuardIo) {
+                closedTunnelsTraffic = readTraffic()
                 backend.setState(testTunnel, Tunnel.State.UP, config, transmissionStr, serverNameStrategy.value)
                 startMonitoringJob()
             }
@@ -258,8 +264,20 @@ class WireguardBackend @Inject constructor(
             delay(10)
         }
         withContext(wireGuardIo) {
+            closedTunnelsTraffic = readTraffic()
             backend.setState(testTunnel, Tunnel.State.DOWN, null)
         }
+    }
+
+    // Like the WireGuard app's TunnelManager.getTunnelStatistics.
+    suspend fun getTraffic(): TunnelTraffic = withContext(wireGuardIo) { readTraffic() }
+
+    private fun readTraffic(): TunnelTraffic {
+        val statistics = backend.getStatistics(testTunnel)
+        return TunnelTraffic(
+            closedTunnelsTraffic.totalRx + statistics.totalRx(),
+            closedTunnelsTraffic.totalTx + statistics.totalTx()
+        )
     }
 
     private fun handleConnectException(e: Exception) {
