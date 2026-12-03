@@ -115,14 +115,6 @@ class TvSettingsViewStateFlow @Inject constructor(
                 val dnsOverride = getDnsOverride(isPrivateDnsActive, settings)
                 add(tvSettingItem(TvSetting.NetShield, isNetShieldRestricted, netShieldStateRes(settings.isNetShieldEnabled, dnsOverride)))
 
-                add(
-                    tvSettingItem(
-                        TvSetting.SplitTunneling,
-                        isFree,
-                        if (settings.splitTunneling.isEnabled) R.string.split_tunneling_state_on else R.string.split_tunneling_state_off
-                    )
-                )
-
                 add(tvSettingItem(TvSetting.Protocol, false, settings.protocol.displayName))
                 if (isAutoConnectEnabled) {
                     add(

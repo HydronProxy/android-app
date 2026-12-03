@@ -106,7 +106,6 @@ class TvSettingsViewStateFlowTests {
         val state = createFlow().firstState()
         val expected = listOf(
             TvSetting.NetShield to TvSettingValue.Text(R.string.netshield_state_unavailable),
-            TvSetting.SplitTunneling to TvSettingValue.Text(R.string.split_tunneling_state_on),
             TvSetting.Protocol to TvSettingValue.Text(R.string.settingsProtocolNameSmart),
             TvSetting.AutoConnect to TvSettingValue.Text(R.string.auto_connect_state_on),
             TvSetting.Lan to TvSettingValue.Text(R.string.lan_state_on),
@@ -138,7 +137,6 @@ class TvSettingsViewStateFlowTests {
         )
         val values = createFlow().firstState().values()
         assertEquals(TvSettingValue.Text(R.string.netshield_state_off), values[TvSetting.NetShield])
-        assertEquals(TvSettingValue.Text(R.string.split_tunneling_state_off), values[TvSetting.SplitTunneling])
         assertEquals(TvSettingValue.Text(R.string.auto_connect_state_off), values[TvSetting.AutoConnect])
         assertEquals(TvSettingValue.Text(R.string.lan_state_off), values[TvSetting.Lan])
         assertEquals(TvSettingValue.Text(R.string.custom_dns_state_off), values[TvSetting.CustomDns])
@@ -150,7 +148,6 @@ class TvSettingsViewStateFlowTests {
         testUserProvider.vpnUser = TestUser.freeUser.vpnUser
         val values = createFlow().firstState().values()
         assertEquals(TvSettingValue.Restricted, values[TvSetting.NetShield])
-        assertEquals(TvSettingValue.Restricted, values[TvSetting.SplitTunneling])
         assertEquals(TvSettingValue.Restricted, values[TvSetting.Lan])
         assertEquals(TvSettingValue.Restricted, values[TvSetting.CustomDns])
         assertEquals(TvSettingValue.Text(R.string.settingsProtocolNameSmart), values[TvSetting.Protocol])
