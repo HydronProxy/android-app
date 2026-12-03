@@ -1,7 +1,7 @@
 [versions]
-agp-version = "8.9.1" # Remove pluginManagement R8 override from settings.gradle.kts when updating to 8.13.2 or newer.
+agp-version = "9.4.1"
 airbnb-lottie-version = "6.6.7"
-android-compose-screenshot-version = "0.0.1-alpha14"
+android-compose-screenshot-version = "0.0.1-alpha16"
 android-flexbox-version = "3.0.0"
 android-installreferrer-version = "2.2"
 android-material-version = "1.12.0"
@@ -45,7 +45,7 @@ calvin-reorderable-version = "2.4.3"
 caverock-androidsvg-version = "1.4"
 commons-codec-version = "1.15"
 compose-bom-version = "2026.02.00"
-dagger-hilt-version = "2.58"
+dagger-hilt-version = "2.60.1"
 detekt-version = "1.23.8"
 dnsjava-version = "3.6.2"
 glide-compose-version = "1.0.0-beta08"
@@ -55,19 +55,19 @@ google-play-app-update-version = "2.1.0"
 google-play-review-version = "2.0.2"
 google-truth-version = "1.4.4"
 jacoco-tools-version = "0.8.14"
-jaredsburrows-gradle-license-version = "0.8.91"
+jaredsburrows-gradle-license-version = "0.9.91"
 java-jna-version = "5.18.1"
 junit-version = "4.13.2"
-kotlin-version = "2.2.21"
+kotlin-version = "2.3.21"
 kotlinx-coroutines-version = "1.10.2"
 kotlinx-serialization-version = "1.11.0"
-ksp-version = "2.2.21-2.0.5"
+ksp-version = "2.3.6"
 mockk-version = "1.14.11"
 okhttp3-version = "4.12.1"
 owasp-dependencycheck-version = "10.0.4"
 proton-core-env-config-version = "1.3.1"
-proton-core-version = "36.8.0"
-proton-payment-version = "1.4.0"
+proton-core-version = "37.0.0"
+proton-payment-version = "1.6.0"
 proton-test-fusion-version = "0.9.97"
 relex-circleindicator-version = "2.1.6"
 retrofit-version = "2.12.0"
@@ -309,7 +309,6 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt-version" }
 jacoco = { id = "jacoco" }
 jaredsburrows-gradle-license = { id = "com.jaredsburrows.license", version.ref = "jaredsburrows-gradle-license-version" }
 java = { id = "java" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin-version" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin-version" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin-version" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin-version" }

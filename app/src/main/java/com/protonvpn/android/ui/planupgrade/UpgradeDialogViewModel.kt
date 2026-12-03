@@ -29,11 +29,15 @@ import com.protonvpn.android.logging.ProtonLogger
 import com.protonvpn.android.mmp.events.MmpEvent
 import com.protonvpn.android.mmp.events.MmpEventType
 import com.protonvpn.android.mmp.events.usecases.SaveMmpEvent
+import com.protonvpn.android.promooffers.data.ApiNotificationTypes
+import com.protonvpn.android.promooffers.logShownNotification
 import com.protonvpn.android.promooffers.ui.NotificationIapParams
 import com.protonvpn.android.redesign.CountryId
+import com.protonvpn.android.telemetry.PriceNotDisplayedReason
 import com.protonvpn.android.telemetry.UpgradeSource
 import com.protonvpn.android.telemetry.UpgradeTelemetry
 import com.protonvpn.android.telemetry.UpgradeTrigger
+import com.protonvpn.android.ui.ForegroundActivityTracker
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel.CycleViewInfo
 import com.protonvpn.android.ui.planupgrade.UpgradeDialogViewModel.State.PurchaseSuccess
 import com.protonvpn.android.ui.planupgrade.usecase.CycleInfo
@@ -42,6 +46,7 @@ import com.protonvpn.android.ui.planupgrade.usecase.LoadPlansConfig
 import com.protonvpn.android.ui.planupgrade.usecase.LoadSubscriptionPlans
 import com.protonvpn.android.ui.planupgrade.usecase.SubscriptionPlanInfo
 import com.protonvpn.android.ui.planupgrade.usecase.UpgradeDialogLoadPlansConfig
+import com.protonvpn.android.ui.planupgrade.usecase.priceNotDisplayedReason
 import com.protonvpn.android.ui.planupgrade.usecase.shouldReportToSentry
 import com.protonvpn.android.utils.UserPlanManager
 import com.protonvpn.android.utils.formatPrice
@@ -64,17 +69,18 @@ import kotlinx.coroutines.flow.cancellable
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import me.proton.android.payment.common.exception.PaymentException
-import me.proton.android.payment.common.model.OfferToken
-import me.proton.android.payment.common.model.ProductId
+import me.proton.android.payment.exception.PaymentException
+import me.proton.android.payment.product.model.OfferToken
+import me.proton.android.payment.product.model.ProductId
 import me.proton.android.payment.purchase.extension.transacting
-import me.proton.android.payment.purchase.model.PendingPurchase
 import me.proton.android.payment.purchase.model.SessionState
 import me.proton.android.payment.purchase.usecase.ObserveSessionState
 import me.proton.android.payment.purchase.usecase.PurchaseProduct
@@ -105,6 +111,7 @@ class UpgradeDialogViewModel(
     private val userPlanManager: UserPlanManager,
     private val saveMmpEvent: SaveMmpEvent,
     private val clock: () -> Long,
+    appMovedToBackground: Flow<Unit>,
 ) : ViewModel() {
 
     @Inject
@@ -118,6 +125,7 @@ class UpgradeDialogViewModel(
         userPlanManager: UserPlanManager,
         saveMmpEvent: SaveMmpEvent,
         @WallClock clock: () -> Long,
+        foregroundActivityTracker: ForegroundActivityTracker,
     ) : this(
         currentUser = currentUser,
         upgradeTelemetry = upgradeTelemetry,
@@ -128,6 +136,9 @@ class UpgradeDialogViewModel(
         userPlanManager = userPlanManager,
         saveMmpEvent = saveMmpEvent,
         clock = clock,
+        appMovedToBackground = foregroundActivityTracker.foregroundBackgroundTransitionFlow
+            .filter { (wasInForeground, isInForeground) -> wasInForeground && !isInForeground }
+            .map { },
     )
 
     data class PriceInfo(
@@ -175,10 +186,17 @@ class UpgradeDialogViewModel(
 
     data class Error(val messageRes: Int?, val throwable: Throwable?)
 
+    private data class PriceFailure(val reason: PriceNotDisplayedReason, val errorCode: Int? = null)
+
     private val errorMessage = Channel<Error>(capacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val eventErrorMessage: ReceiveChannel<Error> = errorMessage
 
     private var plansForReload: UpgradeDialogLoadPlansConfig? = null
+
+    // Telemetry of the price loading outcome, per screen opening.
+    private val openedAtMs: Long = clock()
+    private var pricesEventReported = false
+    private var lastPriceFailure: PriceFailure? = null
 
     private lateinit var loadedPlans: List<PlanModel>
     private val selectedCycle = MutableStateFlow<PaymentCycle?>(null)
@@ -205,7 +223,7 @@ class UpgradeDialogViewModel(
             }
 
             upgradeState is State.PurchaseReady -> {
-                upgradeState.copy(inProgress = paymentState.transacting())
+                upgradeState.copy(inProgress = paymentState.transacting() || paymentState == SessionState.Reconciling.Terminal.PendingAccountCreation)
             }
 
             else -> upgradeState
@@ -255,6 +273,8 @@ class UpgradeDialogViewModel(
         paymentSessionState
             .onEach { state ->
                 when (state) {
+                    SessionState.Purchasing.Terminal.Canceled ->
+                        ProtonLogger.logCustom(LogCategory.IN_APP_PURCHASE, "Purchase canceled by user")
                     is SessionState.Purchasing.Terminal.Failure ->
                         onError(error = state.exception, paymentsCode = state.exception.code)
                     is SessionState.Reconciling.Terminal.Failure ->
@@ -262,6 +282,16 @@ class UpgradeDialogViewModel(
                     else -> Unit
                 }
             }.launchIn(viewModelScope)
+
+        // The app may be killed in background without the view model being cleared, report before that happens.
+        appMovedToBackground
+            .onEach { reportIfPricesNotDisplayed() }
+            .launchIn(viewModelScope)
+    }
+
+    override fun onCleared() {
+        reportIfPricesNotDisplayed()
+        super.onCleared()
     }
 
     fun reloadPlans() {
@@ -287,6 +317,10 @@ class UpgradeDialogViewModel(
                 getUpgradeDialogPlansConfig.forBuiltinUpsell(notificationType, supportedPlanNames)
             } else {
                 null
+            }
+            if (config?.notificationId != null) {
+                val isOnboarding = notificationType == ApiNotificationTypes.TYPE_BUILTIN_UPSELL_ONBOARDING
+                logShownNotification(if (isOnboarding) "paywall" else "padlock", config.notificationId)
             }
             if (shouldReportTelemetry) {
                 upgradeTelemetry.onUpgradeFlowStarted(
@@ -333,6 +367,7 @@ class UpgradeDialogViewModel(
 
     private suspend fun loadPlans(config: UpgradeDialogLoadPlansConfig?) {
         if (config == null) {
+            lastPriceFailure = PriceFailure(PriceNotDisplayedReason.PURCHASES_DISABLED)
             observeUserWhenUpgradeDisabled()
         } else {
             plansForReload = config
@@ -387,6 +422,7 @@ class UpgradeDialogViewModel(
                 || preselectedPlan == null
             ) {
                 val errorInfo = loadedPlans.joinToString("\n") { "Plan: $it" }
+                lastPriceFailure = PriceFailure(PriceNotDisplayedReason.MISSING_PRICES)
                 loadPurchaseState.value = State.LoadError
                 onError(
                     messageRes = R.string.error_fetching_prices,
@@ -398,6 +434,7 @@ class UpgradeDialogViewModel(
             }
         }.runCatchingCheckedExceptions { e ->
             // loadGoogleSubscriptionPlans throws errors.
+            lastPriceFailure = PriceFailure(priceNotDisplayedReason(e), (e as? PaymentException)?.code)
             loadPurchaseState.value = State.LoadError
             onError(error = e, paymentsCode = if (e is PaymentException) e.code else null)
         }
@@ -438,13 +475,23 @@ class UpgradeDialogViewModel(
             "Missing cycle $cycle for ${plan.planName}"
         }
 
-        val purchase = PendingPurchase(planCycle.productId, planCycle.offerToken)
-        purchaseProduct(purchase) // Ignore result, the payment session state will report everything.
+        // Ignore result, the payment session state will report everything.
+        purchaseProduct(productId = planCycle.productId, offerToken = planCycle.offerToken)
     }
 
-    fun reportPricesLoaded(hasIntroPrices: Boolean) {
-        upgradeTelemetry.onPricesLoaded(hasIntroPrices)
+    private fun reportPricesLoaded(hasIntroPrices: Boolean) {
+        pricesEventReported = true
+        upgradeTelemetry.onPricesLoaded(hasIntroPrices, timeSinceOpened())
     }
+
+    private fun reportIfPricesNotDisplayed() {
+        if (pricesEventReported) return
+        pricesEventReported = true
+        val failure = lastPriceFailure ?: PriceFailure(PriceNotDisplayedReason.CLOSED_EARLY)
+        upgradeTelemetry.onPricesNotDisplayed(failure.reason, failure.errorCode, timeSinceOpened())
+    }
+
+    private fun timeSinceOpened() = (clock() - openedAtMs).milliseconds
 
     private suspend fun onPaymentFinished(
         orderId: String,
@@ -485,10 +532,15 @@ class UpgradeDialogViewModel(
     }
 
     private fun onError(messageRes: Int? = null, error: Throwable? = null, paymentsCode: Int? = null) {
-        if (shouldReportToSentry(error))
-            logToSentry(error?.message, error, paymentsCode) // Remove this once we know payments are in a good shape.
-        if (paymentsCode != null || error != null)
-            ProtonLogger.logCustom(LogCategory.IN_APP_PURCHASE, "Code: $paymentsCode; ${error?.message}")
+        val debugMessage = (error as? PaymentException)?.debugMessage
+        if (shouldReportToSentry(error)) {
+            // Remove this once we know payments are in a good shape.
+            logToSentry(error?.message, debugMessage, error, paymentsCode)
+        }
+        if (paymentsCode != null || error != null) {
+            val debugSuffix = debugMessage?.let { "; debug: $it" } ?: ""
+            ProtonLogger.logCustom(LogCategory.IN_APP_PURCHASE, "Code: $paymentsCode; ${error?.message}$debugSuffix")
+        }
         errorMessage.trySend(Error(messageRes, error))
     }
 
@@ -513,10 +565,11 @@ class UpgradeDialogViewModel(
         onCycleSelected = { selectedCycle.value = it },
     )
 
-    private fun logToSentry(errorMessage: String?, throwable: Throwable?, paymentsCode: Int?) {
+    private fun logToSentry(errorMessage: String?, debugMessage: String?, throwable: Throwable?, paymentsCode: Int?) {
         val sentryMessage = buildList {
             if (paymentsCode != null) add("Payments code: $paymentsCode")
             if (errorMessage != null) add("Error message: $errorMessage")
+            if (debugMessage != null) add("Debug message: $debugMessage")
         }.joinToString("; ")
         Sentry.captureEvent(SentryEvent(OneClickPaymentError(sentryMessage, throwable)))
     }

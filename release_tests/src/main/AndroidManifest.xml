@@ -20,6 +20,8 @@
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -32,10 +34,16 @@
 
     </application>
 
-    <!-- Target a dummy process to prevent instrumentation from attaching to any process.
-         Attaching to a R8-optimized build sometimes leads to crashes. -->
-    <instrumentation android:name="androidx.test.runner.AndroidJUnitRunner"
-        android:targetPackage="io.github.hydronproxy.dev"
-        android:targetProcesses="nonexistent"
+    <!-- Needed to launch the app under test. -->
+    <queries>
+        <package android:name="io.github.hydronproxy.dev" />
+    </queries>
+
+    <!-- The tests instrument only themselves and drive the app with UiAutomator.
+         The R8-optimized app runs in its own process, as in production: instrumenting
+         it would load the app and this APK into one class loader and the
+         (unobfuscated) library classes from this APK conflict with the app's. -->
+    <instrumentation android:name="com.protonvpn.android.release_tests.ReleaseTestsRunner"
+        android:targetPackage="com.protonvpn.android.release_tests"
         android:label="Release tests for ProtonVPN" />
 </manifest>

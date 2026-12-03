@@ -54,6 +54,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import me.proton.android.payment.di.ScreenUseCaseModule
 import me.proton.android.payment.product.fake.FakeGetProducts
@@ -104,7 +105,7 @@ class PaymentPanelTestsCompose : FusionComposeTest() {
         @Provides
         fun getSubscriptions(): GetSubscriptions = FakeGetSubscriptions()
 
-        // Note: ideally we would inject a GetPaymentStatus that is fixed to enabled.
+        // Note: ideally we would inject a GetPaymentAvailability that is fixed to enabled.
     }
 
     @Inject lateinit var testGetProducts: FakeGetProducts
@@ -282,5 +283,6 @@ class UpgradeDialogViewModelInjector @Inject constructor(
         userPlanManager = userPlanManager,
         saveMmpEvent = saveMmpEvent,
         clock = clock,
+        appMovedToBackground = emptyFlow(),
     )
 }

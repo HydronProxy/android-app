@@ -22,6 +22,7 @@ import com.android.build.api.dsl.VariantDimension
 import com.android.build.gradle.internal.dsl.BaseFlavor
 import configuration.EnvironmentConfigSettings
 import groovy.json.StringEscapeUtils
+import groovy.xml.XmlSlurper
 import io.gitlab.arturbosch.detekt.Detekt
 import org.gradle.internal.extensibility.DefaultExtraPropertiesExtension
 
@@ -67,7 +68,7 @@ tasks.register("jacocoTestReport", JacocoReport) {
     }
 
     def fileFilter = ['**/R.class', '**/R$*.class', '**/BuildConfig.*', '**/Manifest*.*', '**/*Test*.*', 'android/**/*.*']
-    def debugTree = fileTree(dir: "$project.buildDir/tmp/kotlin-classes/blackGooglePlayStoreDebug", excludes: fileFilter)
+    def debugTree = fileTree(dir: layout.buildDirectory.dir("intermediates/built_in_kotlinc/blackGooglePlayStoreDebug/compileBlackGooglePlayStoreDebugKotlin/classes"), excludes: fileFilter)
     def mainSrc = files(["src/main/java","src/google/java"])
     sourceDirectories.setFrom files([mainSrc])
     classDirectories.setFrom files([debugTree])
@@ -133,7 +134,13 @@ def supportedLocales = ['ar', 'b+es+419', 'be', 'ca', 'cs', 'da', 'de', 'el', 'e
 def helpers = new Helpers(rootDir, providers)
 def debugKeystorePath = System.getenv("DEBUG_KEYSTORE_FILE")
 def mavenCacheUrl = System.getenv("MAVEN_CACHE_PKG_URL")
-def suppressKotlinWarnings = project.hasProperty('suppressWarnings') ? project['suppressWarnings'] : false
+def suppressKotlinWarnings = project.hasProperty('suppressWarnings') ? Boolean.parseBoolean(project['suppressWarnings']) : false
+// -PnoLeakCanary builds debug variants without LeakCanary (faster, no heap dumps or launcher entry).
+def noLeakCanary = project.hasProperty('noLeakCanary')
+
+base {
+    archivesName = helpers.archivesBaseName
+}
 
 android {
     namespace "com.protonvpn.android"
@@ -152,6 +159,7 @@ android {
     buildFeatures {
         buildConfig true
         compose true
+        resValues true
         viewBinding true
     }
     defaultConfig {
@@ -159,7 +167,6 @@ android {
         multiDexEnabled true
         versionName helpers.releaseVersionName
         versionCode helpers.releaseVersionCode
-        archivesBaseName = helpers.archivesBaseName
         buildConfigField "String", "UPSTREAM_VERSION_NAME", "\"${StringEscapeUtils.escapeJava(helpers.fullVersionName)}\""
         buildConfigField "int", "UPSTREAM_VERSION_CODE", "${helpers.getVersionCode()}"
         testInstrumentationRunner "com.protonvpn.TestsRunner"
@@ -308,19 +315,6 @@ android {
             manifestPlaceholders = ["gwpAsanMode": "always"]
         }
     }
-    variantFilter { variant ->
-        def environment = variant.flavors[0].name
-        def functionality = variant.flavors[1].name
-        def dist = variant.flavors[2].name
-
-        if (dist == "dev")
-            return
-        if (environment == "black" && dist !in ["playStore", "direct"])
-            setIgnore(true) // We don't need all distributions for testing.
-        if (functionality == "google" && dist != "playStore" || functionality != "google" && dist == "playStore")
-            setIgnore(true)
-    }
-
     buildTypes {
         debug {
             enableAndroidTestCoverage false
@@ -328,7 +322,7 @@ android {
             ext.alwaysUpdateBuildId = false
             minifyEnabled false
             signingConfig signingConfigs.debug
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             buildConfigField "String", "TEST_ACCOUNT_PASSWORD",  "\"${StringEscapeUtils.escapeJava(testAccountPassword)}\""
             manifestPlaceholders = ["gwpAsanMode": "always"]
         }
@@ -383,17 +377,14 @@ android {
         }
         // Screenshot test does not automatically include app resources. Check if it's still needed when updating screenshot test module.
         screenshotTest.res.srcDirs += 'src/main/res'
+        // VpnLeakCanary comes either from the real LeakCanary integration or a no-op, see noLeakCanary.
+        debug.kotlin.srcDirs += noLeakCanary ? 'src/noLeakCanary/java' : 'src/leakCanary/java'
         // Adds exported schema location as test app assets.
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
     }
 
     compileOptions {
         coreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        freeCompilerArgs += ["-Xopt-in=kotlin.RequiresOptIn"]
-        suppressWarnings = suppressKotlinWarnings
     }
 
     lint {
@@ -409,9 +400,35 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        optIn.add("kotlin.RequiresOptIn")
+        suppressWarnings = suppressKotlinWarnings
+    }
+}
+
 androidComponents {
+    beforeVariants(selector().all()) { variant ->
+        def flavors = variant.productFlavors.collectEntries { [(it.first): it.second] }
+        def environment = flavors["environment"]
+        def functionality = flavors["functionality"]
+        def dist = flavors["distribution"]
+
+        if (dist == "dev")
+            return
+        if (environment == "black" && dist !in ["playStore", "direct"])
+            variant.enable = false // We don't need all distributions for testing.
+        if (functionality == "google" && dist != "playStore" || functionality != "google" && dist == "playStore")
+            variant.enable = false
+    }
     onVariants(selector().withBuildType("debug")) {
         packaging.jniLibs.keepDebugSymbols.add("**/*.so")
+    }
+}
+
+baselineProfile {
+    warnings {
+        disabledVariants = false
     }
 }
 
@@ -644,12 +661,12 @@ tasks.register("getVersionCode"){
 }
 tasks.register("getArchivesName"){
     doLast {
-        println archivesBaseName
+        println base.archivesName.get()
     }
 }
 tasks.register("getExportArchiveNameProperties") {
     doLast {
-        println archivesBaseName
+        println base.archivesName.get()
         println helpers.fullVersionName
         println helpers.getVersionCode()
     }
@@ -675,8 +692,10 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     baselineProfile(projects.baselineprofile)
 
-    debugImplementation(libs.squareup.leakcanary.object.watcher)
-    debugImplementation(libs.squareup.leakcanary)
+    if (!noLeakCanary) {
+        debugImplementation(libs.squareup.leakcanary.object.watcher)
+        debugImplementation(libs.squareup.leakcanary)
+    }
 
     detektPlugins(libs.detekt.formatting)
     detektPlugins(projects.detektCustomRules)
