@@ -48,6 +48,8 @@ import com.protonvpn.android.ui.planupgrade.usecase.SubscriptionPlanInfo
 import com.protonvpn.android.ui.planupgrade.usecase.UpgradeDialogLoadPlansConfig
 import com.protonvpn.android.ui.planupgrade.usecase.priceNotDisplayedReason
 import com.protonvpn.android.ui.planupgrade.usecase.shouldReportToSentry
+import com.protonvpn.android.utils.Constants
+import com.protonvpn.android.utils.DebugUtils
 import com.protonvpn.android.utils.UserPlanManager
 import com.protonvpn.android.utils.formatPrice
 import com.protonvpn.android.utils.ifOrNull
@@ -75,6 +77,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.proton.android.payment.exception.PaymentException
@@ -98,7 +101,16 @@ class PlanModel(
     val currency: String,
     val cycles: List<CycleViewInfo>,
     val preselectedCycle: PaymentCycle,
-)
+) {
+    val isPlus: Boolean get() = planName == Constants.CURRENT_PLUS_PLAN
+    val isUnlimited: Boolean get() = planName == Constants.CURRENT_BUNDLE_PLAN
+}
+
+/**
+ * Display name of the VPN Plus plan, e.g. for describing what's included in Unlimited.
+ */
+fun List<PlanModel>.plusPlanDisplayName(): String =
+    find { it.isPlus }?.displayName ?: Constants.CURRENT_PLUS_PLAN_LABEL
 
 @HiltViewModel
 class UpgradeDialogViewModel(
@@ -164,7 +176,6 @@ class UpgradeDialogViewModel(
         data class UpgradeDisabled(val isPayingUser: Boolean) : LoadPurchase
         data class LoadingPlans(
             val expectedCycleCount: Int,
-            val buttonLabelOverride: String?,
         ) : LoadPurchase {
             override val inProgress: Boolean = true
         }
@@ -173,7 +184,6 @@ class UpgradeDialogViewModel(
             val allPlans: List<PlanModel>,
             val selectedPlan: PlanModel,
             override val inProgress: Boolean,
-            val buttonLabelOverride: String? = null,
         ) : LoadPurchase
 
         data class PurchaseSuccess(
@@ -199,6 +209,7 @@ class UpgradeDialogViewModel(
     private var lastPriceFailure: PriceFailure? = null
 
     private lateinit var loadedPlans: List<PlanModel>
+    private var lastSelectedPlanName: String? = null
     private val selectedCycle = MutableStateFlow<PaymentCycle?>(null)
     private val paymentSessionState = observePaymentSessionState()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), SessionState.Idle)
@@ -235,14 +246,14 @@ class UpgradeDialogViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, State.Initializing)
 
     val fullPanelState: StateFlow<PaymentPanelState> = combine(
-        upgradeState,
+        upgradeState.withDisplayedPlans(),
         selectedCycle,
-    ) { currentState, currentSelectedCycle ->
-        buildFullState(currentState, currentSelectedCycle)
+    ) { (currentState, displayedPlans), currentSelectedCycle ->
+        buildFullState(currentState, displayedPlans, currentSelectedCycle)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        buildFullState(State.Initializing, null)
+        buildFullState(State.Initializing, DisplayedPlans.None, null)
     )
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -297,7 +308,7 @@ class UpgradeDialogViewModel(
     fun reloadPlans() {
         plansForReload?.let {
             viewModelScope.launch {
-                loadPlans(it.planSelection, null, it.preselectedCycle, it.buttonLabelOverride, it.showDiscountBadge)
+                loadPlansForConfig(it)
             }
         }
     }
@@ -309,12 +320,13 @@ class UpgradeDialogViewModel(
         upgradeSource: UpgradeSource,
         upgradeTrigger: UpgradeTrigger,
         countryId: CountryId? = null,
+        campaignPlanNames: List<String> = supportedPlanNames,
     ) {
         viewModelScope.launch {
             // Stay in Initializing until it's known whether upgrade is possible, the UI may depend on it.
             val config = if (getUpgradeDialogPlansConfig.isUpgradeAllowed()) {
-                loadPurchaseState.value = State.LoadingPlans(2, null)
-                getUpgradeDialogPlansConfig.forBuiltinUpsell(notificationType, supportedPlanNames)
+                loadPurchaseState.value = State.LoadingPlans(2)
+                getUpgradeDialogPlansConfig.forBuiltinUpsell(notificationType, supportedPlanNames, campaignPlanNames)
             } else {
                 null
             }
@@ -336,7 +348,6 @@ class UpgradeDialogViewModel(
 
     fun loadPlansForNotification(
         iapParams: NotificationIapParams,
-        buttonLabelOverride: String?,
         shouldReportTelemetry: Boolean,
         upgradeSource: UpgradeSource,
         upgradeTrigger: UpgradeTrigger,
@@ -345,8 +356,8 @@ class UpgradeDialogViewModel(
         viewModelScope.launch {
             // Stay in Initializing until it's known whether upgrade is possible, the UI may depend on it.
             val config = if (getUpgradeDialogPlansConfig.isUpgradeAllowed()) {
-                loadPurchaseState.value = State.LoadingPlans(1, null)
-                getUpgradeDialogPlansConfig.forNotification(iapParams, buttonLabelOverride, notificationReference)
+                loadPurchaseState.value = State.LoadingPlans(1)
+                getUpgradeDialogPlansConfig.forNotification(iapParams, notificationReference)
             } else {
                 null
             }
@@ -371,26 +382,15 @@ class UpgradeDialogViewModel(
             observeUserWhenUpgradeDisabled()
         } else {
             plansForReload = config
-            with(config) {
-                loadPlans(
-                    planSelection,
-                    null,
-                    preselectedCycle,
-                    buttonLabelOverride,
-                    showDiscountBadge
-                )
-            }
+            loadPlansForConfig(config)
         }
     }
 
-    private suspend fun loadPlans(
-        selection: LoadPlansConfig,
-        preselectedPlan: String?,
-        preselectedCycle: PaymentCycle?,
-        buttonLabelOverride: String?,
-        showDiscountBadge: Boolean,
-    ) {
-        loadPurchaseState.value = State.LoadingPlans(2, buttonLabelOverride)
+    private suspend fun loadPlansForConfig(config: UpgradeDialogLoadPlansConfig) {
+        val selection = config.planSelection
+        val preselectedCycle = config.preselectedCycle
+        val showDiscountBadge = config.showDiscountBadge
+        loadPurchaseState.value = State.LoadingPlans(2)
         suspend {
             val unorderedPlans = loadSubscriptionPlans(selection)
                 .map { planInfo ->
@@ -415,7 +415,19 @@ class UpgradeDialogViewModel(
                     )
                 }
             loadedPlans = unorderedPlans.orderForConfig(selection)
-            val preselectedPlan = loadedPlans.find { it.planName == preselectedPlan } ?: loadedPlans.firstOrNull()
+            if (loadedPlans.size > 2) {
+                DebugUtils.fail("The UI is designed for Plus and Unlimited, more plans indicate a misconfigured offer.")
+                ProtonLogger.logCustom(
+                    LogCategory.IN_APP_PURCHASE,
+                    "Unexpected number of plans, at most 2 are supported: ${loadedPlans.map { it.planName }}"
+                )
+            }
+            // Keep the selected plan when plans are reloaded, e.g. when the activity is recreated.
+            val preselectedPlan = loadedPlans.find { it.planName == lastSelectedPlanName }
+                ?: loadedPlans.takeIf { config.preselectDiscountedPlan }?.find { plan ->
+                    plan.cycles.any { it.priceInfo.hasDiscountPrice }
+                }
+                ?: loadedPlans.firstOrNull()
             if (loadedPlans.isEmpty()
                 // Note: plans with no Google prices should already be filtered out by LoadSubscriptionPlans.
                 || loadedPlans.any { it.cycles.isEmpty() }
@@ -430,7 +442,7 @@ class UpgradeDialogViewModel(
                 )
             } else {
                 reportPricesLoaded(loadedPlans.hasDiscountPrice())
-                selectPlan(preselectedPlan, buttonLabelOverride)
+                setSelectedPlan(preselectedPlan)
             }
         }.runCatchingCheckedExceptions { e ->
             // loadGoogleSubscriptionPlans throws errors.
@@ -451,15 +463,19 @@ class UpgradeDialogViewModel(
     }
 
     fun selectPlan(plan: PlanModel) {
-        selectPlan(plan, plansForReload?.buttonLabelOverride)
+        // The user can't change the plan while it's being purchased.
+        if ((upgradeState.value as? State.PurchaseReady)?.inProgress == true) return
+        setSelectedPlan(plan)
     }
 
-    private fun selectPlan(plan: PlanModel, buttonLabelOverride: String?) {
+    // Note: upgradeState is derived from loadPurchaseState asynchronously, don't check it here: when plans are
+    // (re)loaded it may still hold the previous state.
+    private fun setSelectedPlan(plan: PlanModel) {
+        lastSelectedPlanName = plan.planName
         loadPurchaseState.value = State.PurchaseReady(
             allPlans = loadedPlans,
             selectedPlan = plan,
             inProgress = false,
-            buttonLabelOverride = buttonLabelOverride
         )
         if (plan.cycles.none { it.cycle.paymentCycle == selectedCycle.value }) {
             selectedCycle.value = plan.preselectedCycle
@@ -525,8 +541,9 @@ class UpgradeDialogViewModel(
             planNames.mapNotNull { planName -> find { it.planName == planName } }
 
         return when (config) {
-            is LoadPlansConfig.WithOfferTag -> this
-            is LoadPlansConfig.WithBaseOfferTagAndFilter -> matchPlanNames(config.planNames)
+            // Plan names may not be known upfront. The UI supports Plus and Unlimited side by side, when any of them
+            // is present show only these, in a consistent order. Otherwise show what Google returns.
+            is LoadPlansConfig.WithOfferTag -> matchPlanNames(config.planNames ?: PAGED_PLANS_ORDER).ifEmpty { this }
             is LoadPlansConfig.WithOptionalDiscount -> matchPlanNames(config.planNames)
         }
     }
@@ -547,8 +564,20 @@ class UpgradeDialogViewModel(
     private fun List<PlanModel>.hasDiscountPrice(): Boolean =
         any { plan -> plan.cycles.any { it.priceInfo.hasDiscountPrice }}
 
+    // Keep displaying the last plans while they are reloaded (e.g. when the activity is recreated) and after
+    // a successful purchase, so that the pages don't change.
+    private fun Flow<State>.withDisplayedPlans(): Flow<Pair<State, DisplayedPlans>> =
+        scan(State.Initializing as State to DisplayedPlans.None) { (_, lastPlans), state ->
+            val displayedPlans = when (state) {
+                is State.LoadingPlans, is PurchaseSuccess -> lastPlans
+                else -> DisplayedPlans.of(state)
+            }
+            state to displayedPlans
+        }
+
     private fun buildFullState(
         currentState: State,
+        displayedPlans: DisplayedPlans,
         currentSelectedCycle: PaymentCycle?,
     ) = PaymentPanelState(
         upgradeState = currentState,
@@ -563,6 +592,8 @@ class UpgradeDialogViewModel(
         },
         onErrorButtonClicked = ::reloadPlans,
         onCycleSelected = { selectedCycle.value = it },
+        onPlanSelected = ::selectPlan,
+        displayedPlans = displayedPlans,
     )
 
     private fun logToSentry(errorMessage: String?, debugMessage: String?, throwable: Throwable?, paymentsCode: Int?) {
@@ -575,6 +606,8 @@ class UpgradeDialogViewModel(
     }
 
     companion object {
+        private val PAGED_PLANS_ORDER = listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN)
+
         @VisibleForTesting
         fun calculateSavingsPercentage(price: Double?, maxPerMonthPrice: Double?): Int? {
             if (price == null || maxPerMonthPrice == null)

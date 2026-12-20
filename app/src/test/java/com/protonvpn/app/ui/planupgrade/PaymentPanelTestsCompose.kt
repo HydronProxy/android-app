@@ -20,6 +20,8 @@
 package com.protonvpn.app.ui.planupgrade
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasTestTag
@@ -27,7 +29,9 @@ import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.printToLog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.protonvpn.android.auth.usecase.CurrentUser
@@ -42,6 +46,7 @@ import com.protonvpn.android.ui.planupgrade.usecase.GetUpgradeDialogPlansConfig
 import com.protonvpn.android.ui.planupgrade.usecase.LoadPlansConfig
 import com.protonvpn.android.ui.planupgrade.usecase.LoadSubscriptionPlans
 import com.protonvpn.android.ui.planupgrade.usecase.UpgradeDialogLoadPlansConfig
+import com.protonvpn.android.utils.Constants
 import com.protonvpn.android.utils.UserPlanManager
 import com.protonvpn.app.testRules.RobolectricHiltAndroidRule
 import com.protonvpn.test.shared.TestIapConstants
@@ -54,6 +59,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import me.proton.android.payment.di.ScreenUseCaseModule
@@ -75,8 +82,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @UninstallModules(ScreenUseCaseModule::class)
 @RunWith(RobolectricTestRunner::class)
@@ -193,6 +198,47 @@ class PaymentPanelTestsCompose : FusionComposeTest() {
     }
 
     @Test
+    fun `when selected cycle has discount price then button says claim offer`() = runTest {
+        val discountOffers = createOffersWithDiscount(PaymentCycle.Year(1), 4999, 9999, "USD")
+        setupComposablesAndLoadPlans(
+            listOf(createProduct("id", "vpn2022", discountOffers)),
+            LoadPlansConfig.WithOfferTag(TestIapConstants.INTRO_PRICE_TAG, null)
+        )
+        composeRule.onNodeWithText("Claim offer").assertExists()
+    }
+
+    @Test
+    fun `when selected cycle has base price then button says get plan`() = runTest {
+        val baseOffer = createOffer(PaymentCycle.Month(1), listOf(199))
+        setupComposablesAndLoadPlans(
+            listOf(createProduct("id", "vpn2022", listOf(baseOffer))),
+            LoadPlansConfig.WithOptionalDiscount(listOf("vpn2022"), listOf(PaymentCycle.Month(1)), listOf("unknownTag"))
+        )
+        composeRule.onNodeWithText("Claim offer").assertDoesNotExist()
+        composeRule.onNodeWithText("Get ", substring = true).assertExists()
+    }
+
+    @Test
+    fun `when Unlimited is tapped in plan switcher then it is selected`() = runTest {
+        val config = LoadPlansConfig.WithOptionalDiscount(
+            listOf(Constants.CURRENT_PLUS_PLAN, Constants.CURRENT_BUNDLE_PLAN),
+            listOf(PaymentCycle.Month(1)),
+            emptyList()
+        )
+        setupComposablesAndLoadPlans(
+            listOf(
+                createProduct("plus", Constants.CURRENT_PLUS_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(999)))),
+                createProduct("unlimited", Constants.CURRENT_BUNDLE_PLAN, listOf(createOffer(PaymentCycle.Month(1), listOf(1999)))),
+            ),
+            config
+        )
+        composeRule.onNodeWithText(Constants.CURRENT_PLUS_PLAN_LABEL).assertIsSelected()
+        composeRule.onNodeWithText(Constants.CURRENT_BUNDLE_PLAN_SHORT_LABEL).assertIsNotSelected().performClick()
+        composeRule.onNodeWithText(Constants.CURRENT_BUNDLE_PLAN_SHORT_LABEL).assertIsSelected()
+        node.withTag("cycleP1M").assertContainsText("€19.99")
+    }
+
+    @Test
     fun cyclePerMonthPrice() = runTest {
         val tags = listOf("tag")
         val offers = listOf(
@@ -230,7 +276,6 @@ class PaymentPanelTestsCompose : FusionComposeTest() {
         val config = UpgradeDialogLoadPlansConfig(
             planSelection = loadPlansConfig,
             preselectedCycle = preselectedCycle,
-            buttonLabelOverride = null,
             showDiscountBadge = false,
             notificationReference = null,
         )

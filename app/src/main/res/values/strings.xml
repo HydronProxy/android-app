@@ -160,6 +160,9 @@
     <string name="settingsSplitTunnelAppsShowSystemAppsCheckbox">Show system apps</string>
     <string name="settingsSplitTunnelingExcludedAppsList">These apps are excluded from your VPN connection.</string>
     <string name="settingsSplitTunnelingIncludedAppsList">Only these apps connect through VPN.</string>
+    <!-- Accessibility description of a page indicator (e.g. dots below a carousel). Parameters:
+         %1$d - number of the current page, %2$d - total number of pages. -->
+    <string name="accessibility_pager_indicator_position">Page %1$d of %2$d</string>
     <!-- Description for action to add an application to "excluded apps" in split tunneling settings.
          Only used by accessibility services.
          Example:
@@ -369,8 +372,6 @@
     <string name="tv_countries_grid_all_countries_title">All countries</string>
     <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to the fastest server in the country. -->
     <string name="tv_country_menu_fastest">Fastest</string>
-    <!-- Option in the TV country menu (opened with a long press on a country flag) that connects to a random server in the country. -->
-    <string name="tv_country_menu_random">Random</string>
     <!-- Shown below a city or state name in the TV country menu when all of its servers are under maintenance. -->
     <string name="tv_country_menu_in_maintenance">In maintenance</string>
     <string name="notification_subscription_expired_title">Your Proton VPN subscription plan has expired</string>
@@ -507,6 +508,19 @@
     <string name="upsell_panel_netshield_benefit_malware">Malware and phishing protection</string>
     <string name="upsell_panel_netshield_benefit_load_speed">Pages load faster </string>
     <string name="upsell_panel_onboarding_title">Get more with VPN Plus</string>
+    <!-- Title of the Proton Unlimited plan page in the upgrade screen. Parameters:
+         %1$s - name of the Unlimited plan, e.g. "Proton Unlimited". Plan names are not translated. -->
+    <string name="upsell_unlimited_title">Get complete privacy coverage with %1$s</string>
+    <!-- Benefit of the Proton Unlimited plan, next to the Proton VPN logo. Parameters:
+         %1$s - name of the VPN plan included in Unlimited, e.g. "VPN Plus". Plan names are not translated. -->
+    <string name="upsell_unlimited_benefit_vpn">Browse freely with %1$s</string>
+    <!-- Benefit of the Proton Unlimited plan, next to the Proton Mail logo. -->
+    <string name="upsell_unlimited_benefit_mail">Keep your email private</string>
+    <!-- Benefit of the Proton Unlimited plan, next to the Proton Drive logo. Parameters:
+         %1$d - number of GB in the plan.-->
+    <string name="upsell_unlimited_benefit_drive">Store files securely (%1$d GB)</string>
+    <!-- Benefit of the Proton Unlimited plan, next to the Proton Pass logo. -->
+    <string name="upsell_unlimited_benefit_pass">Secure password manager</string>
     <string name="upsell_panel_p2p_title">Downloads at full speed</string>
     <string name="upsell_panel_p2p_description">Servers built for file sharing, with your usual torrent client.</string>
     <string name="upsell_panel_p2p_benefit_p2p">P2P file sharing</string>
@@ -637,6 +651,8 @@
 
          Example: "Get VPN Plus", "Get Proton Unlimited". -->
     <string name="payment_button_get_plan">Get %1$s</string>
+    <!-- Label of the purchase button when the selected plan cycle has a discounted price. -->
+    <string name="payment_button_claim_offer">Claim offer</string>
     <!-- Parameters:
          %1$s - replaced with price (e.g. "CHF 100")
          %2$d - replaced with number of days -->
@@ -1022,7 +1038,7 @@
         -->
     <string name="accessibility_action_disconnect">disconnect</string>
     <!-- Name of the long press action on a country on the TV home screen. The action opens a menu
-         with ways to connect to that country (fastest server, random server, a specific city).
+         with ways to connect to that country (fastest server, a specific city).
          Only used by accessibility services, they read it as part of the hint for the long press
          action.
         -->

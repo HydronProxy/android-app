@@ -34,6 +34,7 @@ import com.protonvpn.android.promooffers.data.ApiNotificationsStore
 import com.protonvpn.android.promooffers.data.ApiNotificationsStoreProvider
 import com.protonvpn.android.promooffers.data.ImagePrefetcher
 import com.protonvpn.android.promooffers.ui.PromoOfferImage
+import com.protonvpn.android.promooffers.usecases.GetNotificationsInstallReferrer
 import com.protonvpn.android.ui.home.GetNetZone
 import com.protonvpn.android.ui.home.ServerListUpdaterPrefs
 import com.protonvpn.android.utils.UserPlanManager
@@ -107,7 +108,7 @@ class ApiNotificationManagerTests {
 
     private fun mockResponse(vararg items: ApiNotification) {
         coEvery {
-            mockApi.getApiNotifications(any(), any(), any(), any())
+            mockApi.getApiNotifications(any(), any(), any(), any(), any())
         } returns ApiResult.Success(ApiNotificationsResponse(listOf(*items)))
     }
 
@@ -283,6 +284,11 @@ class ApiNotificationManagerTests {
         apiNotificationsStore = apiNotificationsStore,
         api = mockApi,
         getNetZone = GetNetZone(ServerListUpdaterPrefs(MockSharedPreferencesProvider())),
+        getNotificationsInstallReferrer = dagger.Lazy {
+            object : GetNotificationsInstallReferrer {
+                override suspend fun invoke(): String? = null
+            }
+        },
         currentUser = currentUser,
         userPlanManager = mockUserPlanManager,
         lazyImagePrefetcher = dagger.Lazy { mockImagePrefetcher },

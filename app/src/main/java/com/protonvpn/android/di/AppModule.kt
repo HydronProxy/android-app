@@ -50,6 +50,8 @@ import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateManager
 import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateManagerImpl
 import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateWorkerScheduler
 import com.protonvpn.android.appconfig.periodicupdates.PeriodicUpdateWorkerSchedulerImpl
+import com.protonvpn.android.base.usecases.IsNetworkConnected
+import com.protonvpn.android.base.usecases.IsNetworkConnectedImpl
 import com.protonvpn.android.auth.usecase.CurrentUser
 import com.protonvpn.android.auth.usecase.CurrentUserProvider
 import com.protonvpn.android.auth.usecase.DefaultCurrentUserProvider
@@ -60,6 +62,8 @@ import com.protonvpn.android.auth.usecase.SetVpnUserImpl
 import com.protonvpn.android.base.ui.theme.VpnTheme
 import com.protonvpn.android.concurrency.DefaultDispatcherProvider
 import com.protonvpn.android.concurrency.VpnDispatcherProvider
+import com.protonvpn.android.installreferrer.usecases.GetInstallReferrer
+import com.protonvpn.android.installreferrer.usecases.GetInstallReferrerImpl
 import com.protonvpn.android.managed.usecase.AutoLogin
 import com.protonvpn.android.managed.usecase.AutoLoginImpl
 import com.protonvpn.android.mmp.IsMmpFeatureFlagEnabled
@@ -70,8 +74,12 @@ import com.protonvpn.android.profiles.usecases.GetPrivateBrowsingAvailability
 import com.protonvpn.android.profiles.usecases.GetPrivateBrowsingAvailabilityImpl
 import com.protonvpn.android.profiles.usecases.GetProfileById
 import com.protonvpn.android.profiles.usecases.GetProfileByIdImpl
+import com.protonvpn.android.promooffers.IsNotificationsInstallReferrerFeatureFlagEnabled
+import com.protonvpn.android.promooffers.IsNotificationsInstallReferrerFeatureFlagEnabledImpl
 import com.protonvpn.android.promooffers.data.GlideImagePrefetcher
 import com.protonvpn.android.promooffers.data.ImagePrefetcher
+import com.protonvpn.android.promooffers.usecases.GetNotificationsInstallReferrer
+import com.protonvpn.android.promooffers.usecases.GetNotificationsInstallReferrerImpl
 import com.protonvpn.android.redesign.countries.ui.ServerListViewModelDataAdapter
 import com.protonvpn.android.redesign.countries.ui.ServerListViewModelDataAdapterLegacy
 import com.protonvpn.android.redesign.recents.ui.IsConnectionFeedbackFeatureFlagEnabled
@@ -319,6 +327,15 @@ object AppModuleProd {
 
         @Binds
         fun providerSetVpnUser(setVpnUser: SetVpnUserImpl): SetVpnUser
+
+        // Feature flags that tests replace with fakes.
+        @Binds
+        fun bindIsMmpFeatureFlagEnabled(impl: IsMmpFeatureFlagEnabledImpl): IsMmpFeatureFlagEnabled
+
+        @Binds
+        fun bindIsNotificationsInstallReferrerFeatureFlagEnabled(
+            impl: IsNotificationsInstallReferrerFeatureFlagEnabledImpl
+        ): IsNotificationsInstallReferrerFeatureFlagEnabled
     }
 }
 
@@ -451,6 +468,9 @@ object AppModule {
         fun bindGetProfileById(getProfileById: GetProfileByIdImpl): GetProfileById
 
         @Binds
+        fun bindIsNetworkConnected(impl: IsNetworkConnectedImpl): IsNetworkConnected
+
+        @Binds
         fun bindGetTruncationMustHaveIDs(impl: GetTruncationMustHaveIDsImpl): GetTruncationMustHaveIDs
 
         @Singleton
@@ -506,7 +526,12 @@ object AppModule {
         ): IsCredentiallessUpsellVerificationExperimentEnabled
 
         @Binds
-        fun bindIsMmpFeatureFlagEnabled(impl: IsMmpFeatureFlagEnabledImpl): IsMmpFeatureFlagEnabled
+        fun bindGetInstallReferrer(impl: GetInstallReferrerImpl): GetInstallReferrer
+
+        @Binds
+        fun bindGetNotificationsInstallReferrer(
+            impl: GetNotificationsInstallReferrerImpl
+        ): GetNotificationsInstallReferrer
 
         @Binds
         fun bindsIsConnectionFeedbackFeatureFlagEnabled(impl: IsConnectionFeedbackFeatureFlagEnabledImpl): IsConnectionFeedbackFeatureFlagEnabled
